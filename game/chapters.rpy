@@ -60,4 +60,14 @@ screen chapter_select():
                     vbox:
                         spacing 4
                         text "EXPLORE" size 40 bold True color "#eeeeee"
-                        text "Travel between every location and read their lore" size 26 color "#c8102e"
+                        text "Travel between every location, find lore and prizes" size 26 color "#c8102e"
+                button:
+                    xsize 1100
+                    padding (30, 12)
+                    background "#1a1012"
+                    hover_background "#3a1018"
+                    action ShowMenu("explore_inventory")
+                    vbox:
+                        spacing 4
+                        text "INVENTORY" size 40 bold True color "#eeeeee"
+                        text "Lore drops and prizes, sorted by chapter" size 26 color "#c8102e"

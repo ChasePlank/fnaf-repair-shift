@@ -136,3 +136,5 @@ Secret ending update 2: Bonnie lights the fire from the console. After the light
 Secret ending update 3: helpers grant free travel between locations from the entrance as a prize. The secret end card has a Continue button that opens an explore hub (placeholder descriptions per location, secrets pending), then credits.
 
 Explore: hidden Chapters-menu entry, appears once the secret ending's Continue has been reached (persistent.endings has ch7_explore). Opens the entrance hub with canon lore pages for each location.
+
+Explore collectibles: 35 finds (3 lore drops and 2 prizes per chapter location), found by searching spots in the hub. Inventory screen with chapter tabs, unfound items shown as '?', each find has a description. Lore cross-checked against the FNAF wiki. Persistent: persistent.explore_found.

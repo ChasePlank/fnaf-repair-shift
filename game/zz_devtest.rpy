@@ -368,3 +368,8 @@ label devtest_credits:
     $ renpy.call_screen('credits_roll')
     $ open('/tmp/devlog.txt','a').write('credits done\n')
     return
+
+label devtest_inv:
+    $ persistent.explore_found = set(["ch1_tapes","ch1_cupcake","ch3_spring","ch7_glam"])
+    call screen explore_inventory
+    return

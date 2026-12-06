@@ -1048,75 +1048,177 @@ label c7_finish:
     return
 
 
+## ---------------------------------------------------------------- explore
+## Each location has five finds: three lore drops and two prizes. They are cross-checked
+## against the FNAF wiki. Anything that is only a fan theory carries the theory tag.
+default persistent.explore_found = set()
+
 init python:
+    L, P = "Lore drop", "Prize"
     EXPLORE = [
         ("ch1", "Freddy Fazbear's Pizza (Chapter 1)",
          "The old pizzeria is spotless. The stage is lit, the office door is open, and the tapes on the answering machine are still there. Nothing is waiting for me.",
-         [("The tapes", "Each night, the Phone Guy leaves a recorded message. He explains that the animatronics are allowed to wander at night so that their servos don't lock up. He also says that if one finds a human in the building after hours, it would take them for an endoskeleton without a suit and try to stuff them into one."),
-          ("The Bite of '87", "The Phone Guy mentions the Bite of '87 as an incident where an animatronic bit a customer, and the victim lost the frontal lobe. He says that it's amazing how much you can live without. The game never says which animatronic did it."),
-          ("Golden Freddy", "Golden Freddy has no night of his own. A poster saying 'It's Me' can flash on the screen, and he can show up slumped in the office. He's a golden Freddy suit that isn't in the building when it's checked, and the game never says why he's there."),
-          ("Foxy's cove", "Foxy's Pirate Cove has a curtain and an 'Out of Order' sign. The sign is a joke on the guard. When the curtain is open, Foxy is watching the camera, and he runs for the office if the guard looks away too long.")]),
+         [("ch1_tapes", "The answering machine", L, "Phone Guy's Tapes",
+           "Each night, the Phone Guy leaves a recorded message. He says the animatronics are allowed to wander at night so their servos don't lock up. He also warns that if one finds a person after hours, it may take them for an endoskeleton without a suit and try to stuff them into one."),
+          ("ch1_bite", "The wall by the stage", L, "The Bite of '87",
+           "The Phone Guy mentions the Bite of '87 as an incident where an animatronic bit a customer, and the victim lost their frontal lobe. He says it's amazing how much you can live without. The game never says which animatronic did it."),
+          ("ch1_golden", "The office hallway", L, "Golden Freddy",
+           "Golden Freddy has no night of his own. A poster that reads 'It's Me' can flash on screen, and he can appear slumped in the office. The game never explains who he is."),
+          ("ch1_cupcake", "The show stage", P, "Mr. Cupcake",
+           "The little cupcake that sits on Chica's tray. It has two eyes and a candle, and it watches you from the stage."),
+          ("ch1_hook", "Pirate Cove", P, "Foxy's Hook",
+           "A hook from Pirate Cove, where Foxy waits behind the curtain. In the game, he runs down the hall if the camera stays off him too long.")]),
         ("ch2", "The New Location (Chapter 2)",
          "The Toys and the Withered ones share a table. The music box plays on the shelf in the Prize Corner, and nobody needs to wind it.",
-         [("The Toys", "The Toy animatronics have facial recognition that is linked to a criminal database. The Phone Guy says they're built to spot people who are a danger to children. He also says that they're made for kids to hold and touch, so they shouldn't be dangerous."),
-          ("The Withered", "The Withered animatronics are older models, pulled out of storage, with parts missing. The company moves them into the Parts and Service room, and they're still dangerous. They're the first location's animatronics, repaired in a worse state."),
-          ("Mangle", "Mangle used to be Toy Foxy. Kids took the animatronic apart again and again until the staff stopped rebuilding it. The Phone Guy says that it's hard to fix, so it's just left like that."),
-          ("The Puppet", "The Puppet lives in a Prize Corner box and plays a music tune. If the music box runs down, it gets out. It is the one animatronic that the Phone Guy says to look after first.")]),
+         [("ch2_toys", "The main stage", L, "The Toy Animatronics",
+           "The Toy animatronics were built with facial recognition linked to a criminal database, so they could spot people who might be dangerous to children. The Phone Guy says they use sound to find the person in the office. The older Withered animatronics were left in Parts and Service for spare parts."),
+          ("ch2_mangle", "Kid's Cove", L, "The Mangle",
+           "The Phone Guy says the staff redesigned Foxy to be more kid-friendly and put him in Kid's Cove. Kids tore the animatronic apart so often that the staff stopped repairing it each shift and left it as a take-apart, put-back-together attraction. The employees call it The Mangle."),
+          ("ch2_music", "The Prize Corner", L, "The Music Box",
+           "In the Prize Corner, a music box winds down over the night. The Phone Guy warns that the Puppet, the animatronic in the box, comes out if the music stops. Wind it when you can."),
+          ("ch2_mask", "The office", P, "Freddy Fazbear Head",
+           "The empty Freddy head mask from the office. The Phone Guy says the animatronics may mistake the guard for one of their own while it's on."),
+          ("ch2_flash", "The vent hallway", P, "Flashlight",
+           "The guard's flashlight. It works well in the hallway, and it doesn't work on some of them.")]),
         ("ch3", "Fazbear's Fright (Chapter 3)",
-         "The attraction is quiet. The room from my nightmares is just a bedroom now. The closet is empty.",
-         [("The attraction", "Fazbear's Fright: The Horror Attraction is a haunted-house-style attraction built from salvaged material. It's meant to be a horror attraction, not a pizzeria, so the old animatronics are displayed as spooky props."),
-          ("Springtrap", "Springtrap is the only animatronic in Fazbear's Fright that's moving at night. It's a spring-lock suit in bad condition. Something is inside the suit, and that's why the game calls it the Spring Bonnie suit, and not just a Bonnie model."),
-          ("The phantoms", "The phantoms are hallucinations, seen when the guard is stressed. They aren't real animatronics. When they show up on the screen, they can lock the guard's controls for a few seconds."),
-          ("The mini-games", "Between nights, the game shows a series of old-style mini-games. They tell the story of the children and the man in purple. They're how fans piece together who is in the suit.")]),
+         "The attraction is quiet. Everything on display is repaired, and the spooky signs are gone.",
+         [("ch3_fright", "The attraction entrance", L, "Fazbear's Fright",
+           "Fazbear's Fright: The Horror Attraction is a haunted-house-style attraction built from salvaged items from older locations."),
+          ("ch3_spring", "The main hall", L, "Springtrap",
+           "Springtrap is a Spring Bonnie suit, damaged and decayed. It is the only animatronic in the game that moves on its own and attacks the guard. The game's minigames suggest that there is a person inside it."),
+          ("ch3_phantom", "The vent hallway", L, "Phantom Animatronics",
+           "The phantoms are hallucinations seen in the monitor, the office, and the vents. They can briefly disable the guard's equipment."),
+          ("ch3_ticket", "The ticket booth", P, "Attraction Ticket",
+           "A ticket stub for Fazbear's Fright: The Horror Attraction."),
+          ("ch3_cart", "The arcade corner", P, "Arcade Cartridge",
+           "A cartridge for the retro-style minigames hidden in the game. They show the story of the children and the man in purple.")]),
         ("ch4", "The Nightmare (Chapter 4)",
-         "The room from the nightmare is just a bedroom now. The closet is empty, and the lights are on.",
-         [("The Bite of '83", "FNaF 4 is understood to show the Bite of '83. A child is carried to Fredbear's Family Diner, and the older brother and his friends scare him with a Foxy mask. The Fredbear suit then bites down."),
-          ("The nightmare", "In the game, the child is in his bedroom, with a closet and two doors. The nightmare animatronics are bigger and scarier versions of the earlier ones. The guard has to listen for breathing, and check the doors."),
-          ("Plushtrap", "Plushtrap is a small plush animatronic in a minigame. It stands still when the player looks, and moves when the player looks away. It looks harmless, but it is easy to lose to."),
-          ("Fredbear", "Fredbear and Spring Bonnie are the first suits of the family diner. Fredbear is a golden bear. Between nights, the 'Psychic Friend Fredbear' tells the child that they will see each other again.")]),
+         "The bedroom is just a bedroom. The closet is empty, and the lights are on.",
+         [("ch4_bite", "The living room", L, "The Bite of '83",
+           "In the last minigame, a child is carried to Fredbear's Family Diner by his older brother and his friends. One of them holds a Foxy mask. The Fredbear suit bites down on the child's head. This is widely understood as the Bite of '83."),
+          ("ch4_nightmare", "The closet", L, "The Nightmare Animatronics",
+           "The nightmare animatronics are larger, scarier versions of the earlier ones. The guard has to listen for breathing at the doors, check the closet, and use the flashlight. The small Freddles pile up on the bed."),
+          ("ch4_plush", "The hallway", L, "Plushtrap",
+           "In the 'Fun with Plushtrap' minigame, Plushtrap starts in a chair at the end of a dark corridor and moves toward the player. A flashlight sends him back. If you shine it when he stops on the X, you win and get a two-hour bonus for the next night."),
+          ("ch4_plushie", "The bed", P, "Fredbear Plush",
+           "The Fredbear plush, the child's toy. In the game, it seems to talk to him."),
+          ("ch4_mask", "The bedroom floor", P, "Foxy Mask",
+           "A Foxy mask, like the one the older brother wears. It's the mask used in the minigame to scare the child.")]),
         ("ch5", "Sister Location (Chapter 5)",
          "The elevator is working. The Circus Gallery is lit, and the stage is set. Somebody has left a cupcake on the counter.",
-         [("Circus Baby", "Circus Baby is the star of Circus Baby's Entertainment and Rental. She's a clown-themed animatronic with a hidden mission. In the game, she speaks through a speaker and asks the player to go to the Scooping Room."),
-          ("HandUnit", "HandUnit, or HAN'DUNIT, is the voice who guides the player through the Sister Location. It uses a casual, joking tone, and calls the player 'Eggs Benedict'."),
-          ("The Scooping Room", "The Scooping Room is where the animatronics are 'scooped', with their endoskeletons taken out. Ennard is the result, when the endoskeletons combine into one creature that wears the Funtimes' parts."),
-          ("Afton Robotics", "The facility is run by a company called Circus Baby's Entertainment and Rental, which is connected to Afton Robotics. In the series, William Afton built the animatronics.")]),
+         [("ch5_baby", "The Circus Gallery", L, "Circus Baby",
+           "Circus Baby is the star of Circus Baby's Entertainment and Rental. The player first hears her through a speaker in the elevator, where she asks them to go to the Scooping Room."),
+          ("ch5_handunit", "The elevator", L, "HandUnit",
+           "HandUnit, written HAN'DUNIT, guides the player through Sister Location with a casual, joking tone. He calls the player 'Eggs Benedict'."),
+          ("ch5_scoop", "The Scooping Room", L, "The Scooping Room",
+           "The Scooping Room is where an animatronic's endoskeleton is removed, a process called scooping. In the game, it is the final location, where the player lures Ennard into the machine."),
+          ("ch5_bidybab", "The prize shelf", P, "Bidybab",
+           "A small Bidybab doll. In the game, Bidybabs are the little animatronics that crawl around the vents."),
+          ("ch5_bonbon", "The Funtime Freddy stage", P, "Bon-Bon",
+           "Bon-Bon, the blue hand puppet that lives inside Funtime Freddy. In the game, Bon-Bon talks and hides in the room.")]),
         ("ch6", "Freddy Fazbear's Pizzeria (Chapter 6)",
          "The little pizzeria is full of customers. The arcade is running. The trash gang is playing in the ball pit.",
-         [("The pizzeria", "Freddy Fazbear's Pizzeria Simulator is the sixth game. The player runs a pizzeria by day, buying items to make money. At night, the player has to survive using a small desk setup with vents and a light."),
-          ("The salvages", "Between nights, the player salvages animatronics that the company has stored. They're Molten Freddy, Scrap Baby, and Lefty. If the player fails, the animatronic stays dangerous."),
-          ("Scraptrap", "Scraptrap is the rotten form of Springtrap. In the game, he is the one who stays in the building. He is the one the whole story has been chasing."),
-          ("The last night", "In the ending, the pizzeria is burned down, with Scraptrap inside. The animatronics and the old souls are said to be at rest, and the last words attributed to him in the series are 'I always come back'.")]),
+         [("ch6_sim", "The manager's office", L, "Pizzeria Simulator",
+           "In Freddy Fazbear's Pizzeria Simulator, the player builds a pizzeria by day and survives the night from an office with vents and a light. The player buys items to make money."),
+          ("ch6_scraps", "The back alley", L, "The Salvages",
+           "Between nights, the player salvages old animatronics from the back alley: Molten Freddy, Scrap Baby, and Lefty. In the Completion ending, Henry reveals that the pizzeria was a trap."),
+          ("ch6_henry", "The vent room", L, "Henry's Plan",
+           "In the Completion ending, Henry burns the pizzeria with the animatronics inside. He tells the souls to rest and tells William Afton that the darkest pit of hell has opened for him. Scraptrap's line in the game is 'I always come back'."),
+          ("ch6_cert", "The manager's desk", P, "Certificate of Completion",
+           "The certificate you get for finishing the game. It comes after the fire and the slideshow."),
+          ("ch6_tape", "The cassette player", P, "Cassette Tape",
+           "A cassette tape from Henry, the Cassette Man. His tapes walk the player through the early days of the job.")]),
         ("ch7", "The Mega Pizzaplex (Chapter 7)",
          "Daycare, Raceway, Bowl, Fazer Blast. Everything is open, and everything is bright.",
-         [("The Pizzaplex", "Freddy Fazbear's Mega Pizzaplex is a huge entertainment complex. It's the setting of Security Breach. It has a daycare, a raceway, a bowl, and a lot more. It's run by Fazbear Entertainment."),
-          ("The Glamrocks", "The Glamrocks are the band in the Pizzaplex. They are Glamrock Freddy, Glamrock Chica, Montgomery Gator, and Roxanne Wolf. Glamrock Bonnie was originally part of the group, and in the series Monty took over his place on bass."),
-          ("The Daycare", "The Daycare is run by an attendant, who has a Sun mode and a Moon mode. Sun is for the day, and Moon is for the night. They are different, and it's the same body."),
-          ("Ruin", "Security Breach: Ruin is the DLC that goes under the Pizzaplex. It takes place in the ruins. The animatronics are damaged, and there is a character called Burntrap, who is a burned animatronic in the dark.")]),
+         [("ch7_plex", "The atrium", L, "The Mega Pizzaplex",
+           "Freddy Fazbear's Mega Pizzaplex is the huge entertainment complex of Security Breach. It has a daycare, a raceway, a bowl, a Fazer Blast arcade, and more. It's run by Fazbear Entertainment."),
+          ("ch7_glam", "The main stage", L, "The Glamrocks",
+           "The Glamrocks are the Pizzaplex band: Glamrock Freddy, Glamrock Chica, Montgomery Gator, and Roxanne Wolf. Glamrock Bonnie was part of the group, and in the series Monty took over on bass."),
+          ("ch7_day", "The Daycare", L, "The Daycare Attendant",
+           "The Daycare Attendant has two modes, Sun for the day and Moon for the night. Sun and Moon are the same animatronic. Eclipse is the third form, found in Security Breach: Ruin."),
+          ("ch7_token", "The arcade", P, "Faz-Token",
+           "A Faz-Token, the arcade token of the Pizzaplex."),
+          ("ch7_flash", "Gregory's locker", P, "Flashlight",
+           "A flashlight. Gregory uses one in Security Breach when he moves through dark parts of the building.")]),
     ]
+
+    def explore_total():
+        return sum(len(e[3]) for e in EXPLORE)
+
+    def explore_count(key=None):
+        n = 0
+        for e in EXPLORE:
+            if key is None or e[0] == key:
+                n += len([i for i in e[3] if i[0] in persistent.explore_found])
+        return n
+
+
+screen explore_inventory():
+    tag menu
+    default sel = None
+    $ _chs = [(None, "All")] + [(e[0], "Ch %s" % e[0][2:]) for e in EXPLORE]
+    use game_menu(_("Inventory")):
+        vbox:
+            spacing 14
+            text "[explore_count()] of [explore_total()] found" size 34 color "#eeeeee"
+            hbox:
+                spacing 10
+                for _k, _n in _chs:
+                    textbutton _n action SetScreenVariable("sel", _k) text_size 28 selected (sel == _k)
+            viewport:
+                xsize 1500
+                ysize 640
+                scrollbars "vertical"
+                mousewheel True
+                vbox:
+                    spacing 10
+                    for e in EXPLORE:
+                        if sel is None or sel == e[0]:
+                            for it in e[3]:
+                                $ got = it[0] in persistent.explore_found
+                                vbox:
+                                    spacing 2
+                                    if got:
+                                        text "[it[3]]  ([it[2]])" size 30 bold True color "#eeeeee"
+                                        text it[4] size 24 color "#aaaaaa" xsize 1400
+                                    else:
+                                        text "?" size 30 bold True color "#555555"
 
 
 label c7_explore:
     scene black
     with dissolve
-    "I'm standing at the entrance, with five ways out in front of me. Everything is bright, whole and quiet."
+    "I'm standing at the entrance, with every location open in front of me. Everything is bright, whole and quiet."
     label c7_explore_menu:
     python:
-        _items = [(t, k) for (k, t, _i, _l) in EXPLORE] + [("That's enough for now", None)]
+        _items = [("%s  [%d/%d]" % (e[1], explore_count(e[0]), len(e[3])), e[0]) for e in EXPLORE]
+        _items += [("Open inventory  [%d/%d]" % (explore_count(), explore_total()), "inv"), ("That's enough for now", None)]
         _loc = renpy.display_menu(_items)
+    if _loc == "inv":
+        call screen explore_inventory
+        jump c7_explore_menu
     if _loc is None:
         jump c7_explore_leave
     python:
         _e = [e for e in EXPLORE if e[0] == _loc][0]
         renpy.say(None, _e[2])
-    label c7_explore_lore:
+    label c7_explore_spots:
     python:
-        _items = [(n, n) for (n, _t) in _e[3]] + [("Go back to the entrance", None)]
+        _items = [("%s%s" % (i[1], "  (found)" if i[0] in persistent.explore_found else ""), i[0]) for i in _e[3]]
+        _items += [("Go back to the entrance", None)]
         _pick = renpy.display_menu(_items)
     if _pick is None:
         jump c7_explore_menu
     python:
-        renpy.say(None, [t for (n, t) in _e[3] if n == _pick][0])
-    jump c7_explore_lore
+        _it = [i for i in _e[3] if i[0] == _pick][0]
+        _new = _pick not in persistent.explore_found
+        persistent.explore_found.add(_pick)
+        if _new:
+            renpy.say(None, "I look around the %s. Found: %s (%s)." % (_it[1].lower(), _it[3], _it[2]))
+        renpy.say(None, _it[4])
+        if _new and explore_count() == explore_total():
+            renpy.say(None, "That was the last one. Everything is found.")
+    jump c7_explore_spots
 
 label c7_explore_leave:
     "I walk back to the entrance. The helpers wave, and the others wave with them. The doors slide shut behind me."

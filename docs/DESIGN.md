@@ -130,3 +130,5 @@ Secret = good criteria plus Bonnie restored before the Sinkhole; Eclipse must be
 Secret ending update: the Moon hunt in this scene is scripted (not a real hide hunt). After the slam a gore warning offers Watch or Skip. Watch: Bonnie dismembers Burntrap (alive throughout), burns the pieces in the open station, then throws the head in. Skip jumps to Bonnie's sigh. Then the crew hugs Bonnie, he thanks the player, the player replies, and a blinding light comes from the doorway. Remaining scenes pending.
 
 Bad endings (no retry, load a previous save): a failed repair, and being caught by Moon in a hunt ("you didn't hide"). Room deaths and the console hack failure keep a retry button, and all have their own message.
+
+Secret ending update 2: Bonnie lights the fire from the console. After the light, Golden Freddy, the Puppet, Circus Baby and Lefty arrive, thank the player and recap their chapters. Their eyes glow, everyone teleports to the entrance, the Pizzaplex and everyone in it is restored, and the Ch7 animatronics thank the helpers. Remaining scenes pending.

@@ -960,11 +960,11 @@ label c7_bonnie_gore:
     btr "I'll come back! I always... Please! Please!"
     "Nobody moves. Nobody speaks. Nobody stops it."
     "Bonnie tears the torso loose. Burntrap is just a head now, held up by the ears. The eyes are still burning, still moving."
-    "Bonnie throws the pieces into the recharge station one at a time, the door still open. Then he finds a live wire among the cables and sparks it against the fuel-soaked rags."
+    "Bonnie throws the pieces into the recharge station one at a time, the door still open. Then he walks to the console and puts his hand on the screen, the same open line I would have used."
     play sound "audio/shock.wav"
-    "The fire catches. It climbs the arms, the legs, the chest. Burntrap watches his own body burn."
+    "A relay clicks. Inside the station, a spark. Then a flame, blue at the edge, orange at the heart. It climbs the arms, the legs, the chest. Burntrap watches his own body burn."
     btr "No... no, no, no..."
-    "Bonnie looks at the head in his hand. Then he tosses it into the flames."
+    "Bonnie turns back, picks up the head, and looks at it for a moment. Then he tosses it into the flames."
     "The screaming goes on for a long time. Then it thins out. Then it stops."
 
 label c7_bonnie_sigh:
@@ -985,6 +985,36 @@ label c7_bonnie_sigh:
     scene white
     with Dissolve(1.5)
     "A blinding light pours in from the doorway."
+    scene black
+    with Dissolve(1.5)
+    "The light dims. Four figures stand in the doorway, and I know every one of them."
+    "Golden Freddy. The Puppet. Circus Baby. Lefty."
+    gf "You did it. You finally took him down."
+    pp "Not only him. You helped everyone, in every place you went."
+    cb "I told you I'd be waiting. I just didn't know it'd be in a place like this."
+    lf "Thank you. All of you."
+    gfr "Wait. Who are you? Where did you all come from?"
+    gf "The first pizzeria. I was in the security office, the most broken of all of them. [guard_name] fixed me, one part at a time, and I haven't forgotten it."
+    pp "A second location, with a music box that was running down. [guard_name] wound it until I was safe, and I sent them thirty years ahead, knowing they would be needed."
+    cb "Sister Location. I was a shell in the dark. [guard_name] repaired me, and I told them where to go next. A pizzeria. That's where Lefty is from."
+    lf "The pizzeria. I was in the trash heap. [guard_name] pulled me out and stood in front of me when Scraptrap came."
+    gch "You went through all that? For all of them?"
+    "I don't know what to say. I just nod."
+    "Then the four of them look at each other. Their eyes begin to glow, gold, white, red, and grey."
+    play sound "audio/check_alert.wav"
+    scene white
+    with Dissolve(1.0)
+    "The light wraps around all of us at once. The floor drops away."
+    scene black
+    with Dissolve(1.0)
+    "When I can see again, I'm standing in the entrance of the Pizzaplex."
+    "The lights are on. The floors shine. The arcade hums. Music is playing from somewhere. There are animatronics everywhere, and every one of them is whole."
+    gfr "It's... all back. Everything. Everyone."
+    gch "Look at the place! It looks like the day it opened!"
+    mon "No cracks. No rust. Nothing broken."
+    rox "I can see it. I can actually see it."
+    gfr "Thank you. All of you. You gave us our home back."
+    "The four of them smile. Nobody says anything else. They don't need to."
     ## The rest of the secret ending is not written yet.
     jump c7_finish
 

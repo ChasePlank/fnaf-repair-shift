@@ -96,6 +96,8 @@ init python:
         ## neutral: anything less. (Death is the bad ending and is recorded where it happens.)
         ge = persistent.good_endings or set()
         if all(c in ge for c in (1, 2, 3, 4, 5)) and store.c7_eclipse and c7_all_restored():
+            if store.c7_rep["bonnie"] >= 2:
+                return "secret"
             return "good"
         return "neutral"
 
@@ -184,6 +186,7 @@ label chapter7_start:
         store.c7_moon_lvl = 0
         store.c7_fin_broken = store.c7_fin_fuse = False
         store.c7_fin_phase = 0
+        store.c7_fin_secret = False
         store.c7_fin_moon_t = 0.0
         store.c7_fin_i = store.c7_fin_fails = 0
         store.c7_pos = None
@@ -289,6 +292,8 @@ label c7_play:
     if _r == "computer":
         jump c7_computer
     if _r == "eclipse_back":
+        if c7_fin_secret:
+            jump c7_bonnie_scene
         jump c7_eclipse_back
     if isinstance(_r, tuple) and _r[0] == "lore":
         $ c7_lore_id = _r[1]
@@ -308,7 +313,10 @@ label c7_note:
         $ open("/tmp/devlog.txt", "a").write("note %s\n" % c7_lore_id)
     else:
         call screen ruin_note(_t, _b, _c)
-    if c7_lore_id == "body":
+    if c7_lore_id == "body" and not c7_bonnie_found and not c7_eclipse:
+        "I can't do anything for him yet. Every time I get close, the lights in the Bowl cut out and I hear something on the ceiling. Moon is still hunting me. I need to fix that before I can come back for Bonnie."
+        $ c7_read.discard("body")
+    if c7_lore_id == "body" and c7_eclipse:
         if not c7_bonnie_found:
             $ c7_bonnie_found = True
             "Somewhere in the plex, panels that were never there slide open. I can feel it. Blue parts, hidden in a panel in every room I've already searched. A bonus. Nobody needs him, but he'd come back if I did."
@@ -565,6 +573,8 @@ label c7_ability_line:
     elif c7_repair_key == "monty":
         mon "These claws were never for the guitar. Let me show you."
         "(Monty's claws can break barricades. Roxy Raceway and Bonnie Bowl are open.)"
+    elif c7_repair_key == "bonnie":
+        "He doesn't say anything. But something about the way he stands has changed."
     elif c7_repair_key == "roxy":
         rox "I can't see you. But I can see everything else. Parts, wires, all of it. Even through walls."
         "(Roxy's x-ray shows every part in a room.)"
@@ -614,6 +624,11 @@ label c7_death:
         $ persistent.endings.add("ch7_bad")
         $ c7_fin_i = 0
         $ c7_fin_fails = 0
+        if c7_fin_secret:
+            $ c7_fin_moon_t = c7_fin_moon_total
+            $ c7_pos = (1700, 265)
+            $ c7_pos_room = "pit"
+            jump c7_play
         $ c7_fin_moon_t = 0.0
         $ c7_pos = None
         jump c7_computer_loop
@@ -645,7 +660,9 @@ label c7_sinkhole:
     rox "I can't see it, but I can feel the air coming up. It's hot."
     if c7_eclipse:
         ecl "Safety Mode. I will stay close."
-    if c7_rep["bonnie"] >= 2:
+    if c7_rep["bonnie"] >= 2 and c7_ending_kind() == "secret":
+        "Bonnie stands at the rim and looks down into the dark. He doesn't follow. He looks like he's thinking."
+    elif c7_rep["bonnie"] >= 2:
         "And Bonnie, too, rabbit ears held high, a few steps behind the others."
     "The floor ends at a ring of twisted rebar. Below it the Sinkhole opens like a mouth. There's no stairway, only a drop into the dark."
     gfr "That's a long fall for someone without a chest. Come here."
@@ -718,6 +735,23 @@ label c7_burn_2:
     btr "I couldn't take them while they were broken. Broken things fight. They resist. A restored machine is clean and quiet and ready to be written over."
     btr "Thank you for bringing them. Thank you for fixing every plate and every wire. You did it all for me."
     "He lets his head fall back against the glass. The embers in his eyes glow brighter. Lights are coming on all over the room, and none of them are mine."
+    if c7_eclipse and c7_ending_kind() == "secret":
+        "Above the station, a ceiling panel rattles. Then it drops, and something small and orange and violet swings down out of the dark."
+        ecl "Hello, Burntrap. Happy Birthday!"
+        btr "...No. {b}You.{/b} You're in the way."
+        "Burntrap's eyes flare. Green static crawls along the cables, up into the ceiling, and across Eclipse's body. Eclipse jerks like he's been grabbed."
+        btr "Override. Override. {b}Override.{/b}"
+        ecl "He is in my code. Run. Hide. I can't... I can't hold..."
+        "The orange light goes out. Eclipse's face goes blank, then lights again, blue. Moon. His head turns toward me."
+        mn "...Found you."
+        $ c7_fin_secret = True
+        $ c7_fin_phase = 2
+        $ c7_fin_moon_total = 14.0
+        $ c7_fin_moon_t = 14.0
+        $ c7_pos = (1700, 265)
+        $ c7_pos_room = "pit"
+        $ c7_room = "pit"
+        jump c7_play
     if c7_eclipse:
         "Above the station, a ceiling panel rattles. Then it drops, and something small and orange and violet swings down out of the dark."
         ecl "Hello, Burntrap. Happy Birthday!"
@@ -876,6 +910,61 @@ label c7_hack_stopped:
     if c7_eclipse:
         ecl "I can no longer detect him. Anywhere."
     "The Pizzaplex is quiet. For the first time since I arrived, nobody is hunting anybody."
+    jump c7_finish
+
+
+label c7_bonnie_scene:
+    $ quick_menu = True
+    $ c7_pos = None
+    play sound "audio/shock.wav"
+    scene black
+    with hpunch
+    "Moon stops mid-lunge. His head tilts, like he's listening to something far away."
+    "Behind the door, the others are still trying to get through. Freddy's shoulder, Monty's claws, Chica's voice. Nothing. The door doesn't even dent."
+    gfr "It won't give. [guard_name]! Hold on!"
+    mon "My claws can't get a grip. It's not steel. It's something else."
+    "Then, from the hole above, something drops in. Metal on concrete. Loud. Not careful."
+    gch "What was that?"
+    "Roxy turns toward the sound. Her eyes flick on, and the x-ray lights up the dark: pipes, rubble, a running shape."
+    "She opens her mouth. Nothing comes out."
+    gfr "Roxy? What do you see? Roxy!"
+    "She can't answer. The others read her silence the only way they can."
+    gfr "Behind me. Everyone."
+    gch "Get ready."
+    mon "Claws out."
+    "Footsteps. Fast. Heavy. A shape comes into the light, ears up, a bass guitar strap across his chest."
+    "Everyone freezes. Even Moon."
+    "It's Bonnie."
+    "He doesn't slow down. He doesn't say anything. He launches off the floor with both feet, back arched, legs coiled, like a kangaroo."
+    play sound "audio/jumpscare.wav"
+    scene black
+    with hpunch
+    "The kick hits the door dead center. It doesn't open. It leaves its hinges, sails across the room, and slams into the far wall. A crack spiders up the concrete, from floor to ceiling."
+    btr "{size=70}NO!{/size}"
+    "Something made very sure that Bonnie was destroyed, and left him in the dark behind the Bowl. Now I can see why."
+    "(Glamrock Bonnie's kick goes through anything. Walls. Doors. Steel.)"
+    "Moon is still frozen in place, his blue eyes locked on Bonnie. He doesn't move."
+    "Bonnie walks past me. He doesn't look at me. He looks at the station."
+    "He grabs the glass door of the recharge station with both hands and tears it off its frame. Wires spark. Burntrap thrashes."
+    "Bonnie reaches in, and pulls him out. All of him. Tubes and cables snap loose behind him, one after another."
+    "The green light along the walls dies. In the ceiling, the blue goes out of Moon's eyes. It comes back orange."
+    ecl "...I'm free. The hack is cut. He is cut off."
+    "Eclipse hurries toward us, and the others finally snap out of it. They run through the hole where the door used to be."
+    gfr "[guard_name]! Are you...?"
+    "They stop at the sight in front of them."
+    "Bonnie is holding Burntrap high in one hand, like he weighs nothing. Burntrap kicks, claws, twists. Nothing helps. The grip doesn't move."
+    btr "Let me go! LET ME GO!"
+    gbo "You thought I was gone, huh?"
+    gbo "Well. You're not the only one who always comes back."
+    "He lifts Burntrap higher. Then he brings him down, head first, into the concrete floor."
+    scene black
+    with hpunch
+    play sound "audio/shock.wav"
+    ## The rest of the secret ending is not written yet.
+    jump c7_finish
+
+
+label c7_finish:
     scene black
     with dissolve
     $ persistent.endings.add("ch7_sinkhole")
@@ -884,9 +973,8 @@ label c7_hack_stopped:
     $ persistent.endings.add("game_complete")
     $ _ending = c7_ending_kind()
     $ persistent.endings.add("ch7_" + _ending)
-    if c7_rep["bonnie"] >= 2:
-        call c7_secret_ending
-    show text "{size=80}{b}THE END{/b}{/size}\n{size=40}[_ending!u] ENDING{/size}\n{size=32}Burntrap is gone. The Pizzaplex is quiet.{/size}" at truecenter
+    $ _note = "The rest of this ending is not written yet." if _ending == "secret" else "Burntrap is gone. The Pizzaplex is quiet."
+    show text "{size=80}{b}THE END{/b}{/size}\n{size=40}[_ending!u] ENDING{/size}\n{size=32}[_note]{/size}" at truecenter
     with dissolve
     pause
     hide text

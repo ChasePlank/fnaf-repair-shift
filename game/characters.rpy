@@ -161,6 +161,7 @@ default c7_moon_warned = False
 default c7_fin_broken = False
 default c7_fin_fuse = False
 default c7_fin_phase = 0
+default c7_fin_secret = False
 default c7_fin_moon_t = 0.0
 default c7_fin_moon_total = 0.0
 default c7_fin_i = 0

@@ -122,3 +122,7 @@ Top-down stealth (`game/ruin.rpy`, story in `game/chapter7.rpy`). All art is dra
 - Neutral: Eclipse not saved, or anything else not fully done.
 - Bad: death in the finale. Death restarts every console skill check, with no checkpoints. The bad ending is recorded (`ch7_bad`) and the player can retry.
 - Secret: restoring Bonnie. Not built yet (`c7_secret_ending` is a hook).
+
+
+### Secret ending (in progress)
+Secret = good criteria plus Bonnie restored before the Sinkhole; Eclipse must be fixed to reach Bonnie. During the Eclipse targeting, Bonnie drops in, jump-kicks the door across the room, pulls Burntrap out of the station (cutting the hack), and slams him head first into the concrete. Remaining scenes pending from the author.

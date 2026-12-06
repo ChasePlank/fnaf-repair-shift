@@ -91,6 +91,14 @@ init python:
     def c7_all_restored():
         return all(store.c7_rep[k] >= 2 for k in ("freddy", "chica", "monty", "roxy"))
 
+    def c7_ending_kind():
+        ## good: a good ending in every earlier chapter, everyone restored, and Eclipse saved.
+        ## neutral: anything less. (Death is the bad ending and is recorded where it happens.)
+        ge = persistent.good_endings or set()
+        if all(c in ge for c in (1, 2, 3, 4, 5)) and store.c7_eclipse and c7_all_restored():
+            return "good"
+        return "neutral"
+
     def c7_sink_ready():
         return c7_all_restored() and c7_room_left("fazer") == 0
 
@@ -602,10 +610,13 @@ label c7_death:
     $ _who = RUIN_NAMES[c7_who]
     $ _res = renpy.call_screen("ruin_death", "%s got you." % _who, C7_DEATH.get(c7_who, ""))
     if c7_room == "pit" and c7_fin_phase >= 2:
-        $ c7_pos = (1620, 230)
-        $ c7_pos_room = "pit"
-        $ c7_fin_moon_t = c7_fin_moon_total
-        jump c7_play
+        ## no checkpoints: death sends you back to the very first skill check
+        $ persistent.endings.add("ch7_bad")
+        $ c7_fin_i = 0
+        $ c7_fin_fails = 0
+        $ c7_fin_moon_t = 0.0
+        $ c7_pos = None
+        jump c7_computer_loop
     $ c7_pos = None
     jump c7_play
 
@@ -767,7 +778,7 @@ label c7_computer_loop:
             if c7_eclipse:
                 ecl "{b}Error. He is in. He is...{/b}"
                 "The static closes over Eclipse. His light goes out. The ceiling goes dark."
-                "Then the same body wakes in the dark, with blue eyes, sharp and hungry. Eclipse and Moon were always one. For a few seconds, Moon is who I'm looking at."
+                "Then the same body wakes in the dark, with blue eyes, sharp and hungry. For a few seconds, it's Moon I'm looking at."
                 $ c7_fin_moon_total = 10.0 + 8.0 * c7_fin_fails
                 $ c7_fin_moon_t = c7_fin_moon_total
                 if c7_fin_fails > 1:
@@ -787,12 +798,12 @@ label c7_computer_loop:
                 "Her voice box crackles. Stops. A second glow joins the first."
             else:
                 "The door slides open on its own. Four shapes stand in the light, eyes green, claws out."
-                $ _res = renpy.call_screen("ruin_death", "They got you.", "Burntrap's hack finished. They were corrupted, not destroyed. Try the console again.")
+                $ persistent.endings.add("ch7_bad")
+                $ _res = renpy.call_screen("ruin_death", "They got you.", "BAD ENDING. Burntrap's hack finished. They were corrupted, not destroyed. All the skill checks start over.")
                 $ c7_fin_i = 0
                 $ c7_fin_fails = 0
-                $ c7_pos = (1620, 230)
-                $ c7_pos_room = "pit"
-                jump c7_play
+                $ c7_pos = None
+                jump c7_computer_loop
         else:
             $ c7_fin_i += 1
     jump c7_hack_stopped
@@ -802,7 +813,7 @@ label c7_eclipse_back:
     $ quick_menu = True
     stop sound
     "The blue eyes flicker and go out. A warm orange light comes on in the same face."
-    ecl "...Back. I am sorry. That was me, too. He is still pushing. Try again."
+    ecl "...Back. I am sorry. He is still pushing. Try again."
     "I go back to the console."
     $ c7_pos = None
     $ c7_pos_room = None
@@ -871,11 +882,21 @@ label c7_hack_stopped:
     $ persistent.endings.add("ch7_burntrap")
     $ persistent.chapter_unlocked = max(persistent.chapter_unlocked, 7)
     $ persistent.endings.add("game_complete")
-    show text "{size=80}{b}THE END{/b}{/size}\n{size=36}Burntrap is gone. The Pizzaplex is quiet.{/size}" at truecenter
+    $ _ending = c7_ending_kind()
+    $ persistent.endings.add("ch7_" + _ending)
+    if c7_rep["bonnie"] >= 2:
+        call c7_secret_ending
+    show text "{size=80}{b}THE END{/b}{/size}\n{size=40}[_ending!u] ENDING{/size}\n{size=32}Burntrap is gone. The Pizzaplex is quiet.{/size}" at truecenter
     with dissolve
     pause
     hide text
     call show_credits
+    return
+
+
+label c7_secret_ending:
+    ## Bonnie's secret ending. Not built yet. Restoring Bonnie is the trigger.
+    $ persistent.endings.add("ch7_secret_pending")
     return
 
 

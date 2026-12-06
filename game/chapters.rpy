@@ -50,3 +50,14 @@ screen chapter_select():
                         spacing 4
                         text ("CHAPTER %d — %s" % (c["num"], c["title"])) size 40 bold True color ("#eeeeee" if unlocked else "#555")
                         text (c["sub"] if unlocked else "Locked — finish the previous chapter") size 26 color ("#c8102e" if unlocked else "#444")
+            if "ch7_explore" in persistent.endings:
+                button:
+                    xsize 1100
+                    padding (30, 12)
+                    background "#1a1012"
+                    hover_background "#3a1018"
+                    action Start("c7_explore")
+                    vbox:
+                        spacing 4
+                        text "EXPLORE" size 40 bold True color "#eeeeee"
+                        text "Travel between every location and read their lore" size 26 color "#c8102e"

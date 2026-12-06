@@ -134,3 +134,5 @@ Bad endings (no retry, load a previous save): a failed repair, and being caught 
 Secret ending update 2: Bonnie lights the fire from the console. After the light, Golden Freddy, the Puppet, Circus Baby and Lefty arrive, thank the player and recap their chapters. Their eyes glow, everyone teleports to the entrance, the Pizzaplex and everyone in it is restored, and the Ch7 animatronics thank the helpers. Remaining scenes pending.
 
 Secret ending update 3: helpers grant free travel between locations from the entrance as a prize. The secret end card has a Continue button that opens an explore hub (placeholder descriptions per location, secrets pending), then credits.
+
+Explore: hidden Chapters-menu entry, appears once the secret ending's Continue has been reached (persistent.endings has ch7_explore). Opens the entrance hub with canon lore pages for each location.

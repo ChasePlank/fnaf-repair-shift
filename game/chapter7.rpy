@@ -1048,32 +1048,77 @@ label c7_finish:
     return
 
 
+init python:
+    EXPLORE = [
+        ("ch1", "Freddy Fazbear's Pizza (Chapter 1)",
+         "The old pizzeria is spotless. The stage is lit, the office door is open, and the tapes on the answering machine are still there. Nothing is waiting for me.",
+         [("The tapes", "Each night, the Phone Guy leaves a recorded message. He explains that the animatronics are allowed to wander at night so that their servos don't lock up. He also says that if one finds a human in the building after hours, it would take them for an endoskeleton without a suit and try to stuff them into one."),
+          ("The Bite of '87", "The Phone Guy mentions the Bite of '87 as an incident where an animatronic bit a customer, and the victim lost the frontal lobe. He says that it's amazing how much you can live without. The game never says which animatronic did it."),
+          ("Golden Freddy", "Golden Freddy has no night of his own. A poster saying 'It's Me' can flash on the screen, and he can show up slumped in the office. He's a golden Freddy suit that isn't in the building when it's checked, and the game never says why he's there."),
+          ("Foxy's cove", "Foxy's Pirate Cove has a curtain and an 'Out of Order' sign. The sign is a joke on the guard. When the curtain is open, Foxy is watching the camera, and he runs for the office if the guard looks away too long.")]),
+        ("ch2", "The New Location (Chapter 2)",
+         "The Toys and the Withered ones share a table. The music box plays on the shelf in the Prize Corner, and nobody needs to wind it.",
+         [("The Toys", "The Toy animatronics have facial recognition that is linked to a criminal database. The Phone Guy says they're built to spot people who are a danger to children. He also says that they're made for kids to hold and touch, so they shouldn't be dangerous."),
+          ("The Withered", "The Withered animatronics are older models, pulled out of storage, with parts missing. The company moves them into the Parts and Service room, and they're still dangerous. They're the first location's animatronics, repaired in a worse state."),
+          ("Mangle", "Mangle used to be Toy Foxy. Kids took the animatronic apart again and again until the staff stopped rebuilding it. The Phone Guy says that it's hard to fix, so it's just left like that."),
+          ("The Puppet", "The Puppet lives in a Prize Corner box and plays a music tune. If the music box runs down, it gets out. It is the one animatronic that the Phone Guy says to look after first.")]),
+        ("ch3", "Fazbear's Fright (Chapter 3)",
+         "The attraction is quiet. The room from my nightmares is just a bedroom now. The closet is empty.",
+         [("The attraction", "Fazbear's Fright: The Horror Attraction is a haunted-house-style attraction built from salvaged material. It's meant to be a horror attraction, not a pizzeria, so the old animatronics are displayed as spooky props."),
+          ("Springtrap", "Springtrap is the only animatronic in Fazbear's Fright that's moving at night. It's a spring-lock suit in bad condition. Something is inside the suit, and that's why the game calls it the Spring Bonnie suit, and not just a Bonnie model."),
+          ("The phantoms", "The phantoms are hallucinations, seen when the guard is stressed. They aren't real animatronics. When they show up on the screen, they can lock the guard's controls for a few seconds."),
+          ("The mini-games", "Between nights, the game shows a series of old-style mini-games. They tell the story of the children and the man in purple. They're how fans piece together who is in the suit.")]),
+        ("ch4", "The Nightmare (Chapter 4)",
+         "The room from the nightmare is just a bedroom now. The closet is empty, and the lights are on.",
+         [("The Bite of '83", "FNaF 4 is understood to show the Bite of '83. A child is carried to Fredbear's Family Diner, and the older brother and his friends scare him with a Foxy mask. The Fredbear suit then bites down."),
+          ("The nightmare", "In the game, the child is in his bedroom, with a closet and two doors. The nightmare animatronics are bigger and scarier versions of the earlier ones. The guard has to listen for breathing, and check the doors."),
+          ("Plushtrap", "Plushtrap is a small plush animatronic in a minigame. It stands still when the player looks, and moves when the player looks away. It looks harmless, but it is easy to lose to."),
+          ("Fredbear", "Fredbear and Spring Bonnie are the first suits of the family diner. Fredbear is a golden bear. Between nights, the 'Psychic Friend Fredbear' tells the child that they will see each other again.")]),
+        ("ch5", "Sister Location (Chapter 5)",
+         "The elevator is working. The Circus Gallery is lit, and the stage is set. Somebody has left a cupcake on the counter.",
+         [("Circus Baby", "Circus Baby is the star of Circus Baby's Entertainment and Rental. She's a clown-themed animatronic with a hidden mission. In the game, she speaks through a speaker and asks the player to go to the Scooping Room."),
+          ("HandUnit", "HandUnit, or HAN'DUNIT, is the voice who guides the player through the Sister Location. It uses a casual, joking tone, and calls the player 'Eggs Benedict'."),
+          ("The Scooping Room", "The Scooping Room is where the animatronics are 'scooped', with their endoskeletons taken out. Ennard is the result, when the endoskeletons combine into one creature that wears the Funtimes' parts."),
+          ("Afton Robotics", "The facility is run by a company called Circus Baby's Entertainment and Rental, which is connected to Afton Robotics. In the series, William Afton built the animatronics.")]),
+        ("ch6", "Freddy Fazbear's Pizzeria (Chapter 6)",
+         "The little pizzeria is full of customers. The arcade is running. The trash gang is playing in the ball pit.",
+         [("The pizzeria", "Freddy Fazbear's Pizzeria Simulator is the sixth game. The player runs a pizzeria by day, buying items to make money. At night, the player has to survive using a small desk setup with vents and a light."),
+          ("The salvages", "Between nights, the player salvages animatronics that the company has stored. They're Molten Freddy, Scrap Baby, and Lefty. If the player fails, the animatronic stays dangerous."),
+          ("Scraptrap", "Scraptrap is the rotten form of Springtrap. In the game, he is the one who stays in the building. He is the one the whole story has been chasing."),
+          ("The last night", "In the ending, the pizzeria is burned down, with Scraptrap inside. The animatronics and the old souls are said to be at rest, and the last words attributed to him in the series are 'I always come back'.")]),
+        ("ch7", "The Mega Pizzaplex (Chapter 7)",
+         "Daycare, Raceway, Bowl, Fazer Blast. Everything is open, and everything is bright.",
+         [("The Pizzaplex", "Freddy Fazbear's Mega Pizzaplex is a huge entertainment complex. It's the setting of Security Breach. It has a daycare, a raceway, a bowl, and a lot more. It's run by Fazbear Entertainment."),
+          ("The Glamrocks", "The Glamrocks are the band in the Pizzaplex. They are Glamrock Freddy, Glamrock Chica, Montgomery Gator, and Roxanne Wolf. Glamrock Bonnie was originally part of the group, and in the series Monty took over his place on bass."),
+          ("The Daycare", "The Daycare is run by an attendant, who has a Sun mode and a Moon mode. Sun is for the day, and Moon is for the night. They are different, and it's the same body."),
+          ("Ruin", "Security Breach: Ruin is the DLC that goes under the Pizzaplex. It takes place in the ruins. The animatronics are damaged, and there is a character called Burntrap, who is a burned animatronic in the dark.")]),
+    ]
+
+
 label c7_explore:
     scene black
     with dissolve
     "I'm standing at the entrance, with five ways out in front of me. Everything is bright, whole and quiet."
-    menu c7_explore_menu:
-        "Where to?"
-        "Freddy Fazbear's Pizza (Chapter 1)":
-            "The old pizzeria is spotless. The stage is lit, the office door is open, and the tapes on the answering machine are still there. Nothing is waiting for me."
-            jump c7_explore_menu
-        "The New Location (Chapter 2)":
-            "The Toys and the Withered ones share a table. The music box plays on the shelf in the Prize Corner, and nobody needs to wind it."
-            jump c7_explore_menu
-        "Fazbear's Fright and the Nightmare (Chapters 3 and 4)":
-            "The attraction is quiet. The room from my nightmares is just a bedroom now. The closet is empty."
-            jump c7_explore_menu
-        "Sister Location (Chapter 5)":
-            "The elevator is working. The Circus Gallery is lit, and the stage is set. Somebody has left a cupcake on the counter."
-            jump c7_explore_menu
-        "Freddy Fazbear's Pizzeria (Chapter 6)":
-            "The little pizzeria is full of customers. The arcade is running. The trash gang is playing in the ball pit."
-            jump c7_explore_menu
-        "The Mega Pizzaplex (Chapter 7)":
-            "Daycare, Raceway, Bowl, Fazer Blast. Everything is open, and everything is bright."
-            jump c7_explore_menu
-        "That's enough for now":
-            pass
+    label c7_explore_menu:
+    python:
+        _items = [(t, k) for (k, t, _i, _l) in EXPLORE] + [("That's enough for now", None)]
+        _loc = renpy.display_menu(_items)
+    if _loc is None:
+        jump c7_explore_leave
+    python:
+        _e = [e for e in EXPLORE if e[0] == _loc][0]
+        renpy.say(None, _e[2])
+    label c7_explore_lore:
+    python:
+        _items = [(n, n) for (n, _t) in _e[3]] + [("Go back to the entrance", None)]
+        _pick = renpy.display_menu(_items)
+    if _pick is None:
+        jump c7_explore_menu
+    python:
+        renpy.say(None, [t for (n, t) in _e[3] if n == _pick][0])
+    jump c7_explore_lore
+
+label c7_explore_leave:
     "I walk back to the entrance. The helpers wave, and the others wave with them. The doors slide shut behind me."
     call show_credits
     return

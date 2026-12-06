@@ -1047,7 +1047,7 @@ screen c7_dots():
         timer 0.7 action Return(True)
 
 
-screen ruin_death(who, line):
+screen ruin_death(who, line, retry=True):
     modal True
     add Solid("#000")
     vbox:
@@ -1058,6 +1058,7 @@ screen ruin_death(who, line):
         if line:
             text line size 30 color "#888888" xalign 0.5
         null height 20
-        textbutton "Retry Area" action Return("retry") xalign 0.5 text_size 50
+        if retry:
+            textbutton "Retry Area" action Return("retry") xalign 0.5 text_size 50
         textbutton "Load a Save" action ShowMenu("load") xalign 0.5 text_size 40
         textbutton "Main Menu" action MainMenu(confirm=False) xalign 0.5 text_size 40

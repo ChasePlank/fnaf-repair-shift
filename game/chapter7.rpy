@@ -292,8 +292,6 @@ label c7_play:
     if _r == "computer":
         jump c7_computer
     if _r == "eclipse_back":
-        if c7_fin_secret:
-            jump c7_bonnie_scene
         jump c7_eclipse_back
     if isinstance(_r, tuple) and _r[0] == "lore":
         $ c7_lore_id = _r[1]
@@ -612,26 +610,17 @@ label c7_death:
     scene black
     with Dissolve(0.6)
     if getattr(store, "c7_in_repair", False):
+        ## a failed repair is a bad ending: no retry, load an earlier save
         $ c7_in_repair = False
         $ _who = RUIN_NAMES[c7_who]
-        $ _res = renpy.call_screen("ruin_death", "The repair on %s slipped." % _who, "Parts and Service is quiet. The parts are still in your bag.")
-        $ c7_pos = None
-        jump c7_play
-    $ _who = RUIN_NAMES[c7_who]
-    $ _res = renpy.call_screen("ruin_death", "%s got you." % _who, C7_DEATH.get(c7_who, ""))
-    if c7_room == "pit" and c7_fin_phase >= 2:
-        ## no checkpoints: death sends you back to the very first skill check
         $ persistent.endings.add("ch7_bad")
-        $ c7_fin_i = 0
-        $ c7_fin_fails = 0
-        if c7_fin_secret:
-            $ c7_fin_moon_t = c7_fin_moon_total
-            $ c7_pos = (1700, 265)
-            $ c7_pos_room = "pit"
-            jump c7_play
-        $ c7_fin_moon_t = 0.0
-        $ c7_pos = None
-        jump c7_computer_loop
+        $ renpy.call_screen("ruin_death", "BAD ENDING: your hands slipped.", "The repair on %s failed. Some things can't be fixed twice. Load a previous save." % _who, False)
+    $ _who = RUIN_NAMES[c7_who]
+    if c7_who == "moon":
+        ## being caught in a hunt is a bad ending: no retry
+        $ persistent.endings.add("ch7_bad")
+        $ renpy.call_screen("ruin_death", "BAD ENDING: you didn't hide.", "Moon found you. Caught in a hunt is death. Load a previous save.", False)
+    $ _res = renpy.call_screen("ruin_death", "%s got you." % _who, C7_DEATH.get(c7_who, ""))
     $ c7_pos = None
     jump c7_play
 
@@ -744,14 +733,9 @@ label c7_burn_2:
         ecl "He is in my code. Run. Hide. I can't... I can't hold..."
         "The orange light goes out. Eclipse's face goes blank, then lights again, blue. Moon. His head turns toward me."
         mn "...Found you."
-        $ c7_fin_secret = True
-        $ c7_fin_phase = 2
-        $ c7_fin_moon_total = 14.0
-        $ c7_fin_moon_t = 14.0
-        $ c7_pos = (1700, 265)
-        $ c7_pos_room = "pit"
-        $ c7_room = "pit"
-        jump c7_play
+        "He drops from the ceiling and walks toward me. Slowly. He's in no hurry. I back up until the cold wall touches my shoulders."
+        "There's nowhere to hide. It doesn't matter. This hunt isn't a hunt. It's Burntrap showing me that the hack is working."
+        jump c7_bonnie_scene
     if c7_eclipse:
         "Above the station, a ceiling panel rattles. Then it drops, and something small and orange and violet swings down out of the dark."
         ecl "Hello, Burntrap. Happy Birthday!"
@@ -960,6 +944,47 @@ label c7_bonnie_scene:
     scene black
     with hpunch
     play sound "audio/shock.wav"
+    "Burntrap's skull hits the concrete. He doesn't go still. He's still alive."
+    menu:
+        "{b}Warning: graphic violence and gore.{/b} The next scene is violent. You can skip it."
+        "Watch":
+            jump c7_bonnie_gore
+        "Skip":
+            jump c7_bonnie_sigh
+
+
+label c7_bonnie_gore:
+    "Bonnie doesn't stop. He plants a foot on Burntrap's chest and pulls. Metal screams. An arm comes away."
+    btr "Aaagh! Stop! {b}Stop!{/b}"
+    "He pulls the other arm free and drops it. Then a leg. Then the other. Sparks and burnt rags spray across the floor. Burntrap is still talking, still crying out, still alive."
+    btr "I'll come back! I always... Please! Please!"
+    "Nobody moves. Nobody speaks. Nobody stops it."
+    "Bonnie tears the torso loose. Burntrap is just a head now, held up by the ears. The eyes are still burning, still moving."
+    "Bonnie throws the pieces into the recharge station one at a time, the door still open. Then he finds a live wire among the cables and sparks it against the fuel-soaked rags."
+    play sound "audio/shock.wav"
+    "The fire catches. It climbs the arms, the legs, the chest. Burntrap watches his own body burn."
+    btr "No... no, no, no..."
+    "Bonnie looks at the head in his hand. Then he tosses it into the flames."
+    "The screaming goes on for a long time. Then it thins out. Then it stops."
+
+label c7_bonnie_sigh:
+    scene black
+    with dissolve
+    "Bonnie lets out a long breath. His shoulders drop, and for the first time he looks tired."
+    "He turns to the others. They don't wait. They run up and hug him all at once, talking over each other."
+    gfr "Bonnie! Where were you? Are you okay?"
+    gch "We missed you so much! What happened to you?"
+    mon "You're really here. You're really, really here."
+    rox "I thought... I thought I'd never hear your voice again."
+    "Bonnie laughs, softly, and holds on to them."
+    "Then he looks over their shoulders, straight at me."
+    gbo "Hey. Thank you. For all of it. You saved every one of us."
+    "I don't know what to say first. So I say the thing that's true."
+    "\"You're welcome. I'm just glad you're all okay.\""
+    play sound "audio/check_alert.wav"
+    scene white
+    with Dissolve(1.5)
+    "A blinding light pours in from the doorway."
     ## The rest of the secret ending is not written yet.
     jump c7_finish
 

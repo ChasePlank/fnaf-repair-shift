@@ -126,3 +126,7 @@ Top-down stealth (`game/ruin.rpy`, story in `game/chapter7.rpy`). All art is dra
 
 ### Secret ending (in progress)
 Secret = good criteria plus Bonnie restored before the Sinkhole; Eclipse must be fixed to reach Bonnie. During the Eclipse targeting, Bonnie drops in, jump-kicks the door across the room, pulls Burntrap out of the station (cutting the hack), and slams him head first into the concrete. Remaining scenes pending from the author.
+
+Secret ending update: the Moon hunt in this scene is scripted (not a real hide hunt). After the slam a gore warning offers Watch or Skip. Watch: Bonnie dismembers Burntrap (alive throughout), burns the pieces in the open station, then throws the head in. Skip jumps to Bonnie's sigh. Then the crew hugs Bonnie, he thanks the player, the player replies, and a blinding light comes from the doorway. Remaining scenes pending.
+
+Bad endings (no retry, load a previous save): a failed repair, and being caught by Moon in a hunt ("you didn't hide"). Room deaths and the console hack failure keep a retry button, and all have their own message.

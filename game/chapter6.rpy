@@ -35,6 +35,101 @@ init python:
                 "puppet": 2 if 2 in ge else 1,
                 "circusbaby": 2 if 5 in ge else 1}
 
+    ## ---------------- the shop: each category is a ladder of purchases
+    ## (name, cost, TOTAL passive income per night at this level, description)
+    C6_STAGE = [("Small Stage", 40, 8, "A small stage. Holds 1 animatronic."),
+                ("Medium Stage", 160, 20, "A bigger stage. Holds 2 animatronics."),
+                ("Large Stage", 400, 40, "The big stage. Holds 4 animatronics.")]
+    C6_BALL = [("Ball Pit", 60, 10, "A small, steady earner.")]
+    C6_DECO = [("Basic Decorations", 50, 8, "Basic party decorations."),
+               ("Colorful Decorations", 140, 20, "Colorful and bright. The kids love it.")]
+    C6_ARC = [("Arcade (1 machine)", 80, 10, "One machine. Playable between purchases.")] + \
+             [("Arcade: machine %d" % n, 70 + 30 * n, 10 * n, "Adds a machine. Every machine adds to the base income.") for n in range(2, 13)]
+    C6_GANG = [("Trash Gang", 120, 15, "The whole gang counts as 1 animatronic. Needs a stage."),
+               ("Trash Gang: Nedd Bear", 100, 25, "Adds Nedd Bear to the gang."),
+               ("Trash Gang: the Frog", 120, 35, "Adds the frog to the gang."),
+               ("Lefty", 200, 65, "Holds the second spot on stage."),
+               ("Molten Freddy and Scrap Baby", 260, 95, "The third spot on stage."),
+               ("Rockstar Freddy", 300, 135, "The rockstar band takes the fourth spot."),
+               ("Rockstar Chica", 350, 175, "Adds Chica to the band."),
+               ("Rockstar Bonnie", 400, 220, "Adds Bonnie to the band."),
+               ("Rockstar Foxy", 450, 270, "Adds Foxy. The band is complete.")]
+    ## (key, ladder, label)
+    C6_CATS = [("stage", C6_STAGE, "Stage"), ("ball", C6_BALL, "Ball Pit"), ("deco", C6_DECO, "Decorations"),
+               ("arcade", C6_ARC, "Arcade"), ("gang", C6_GANG, "Animatronics")]
+    C6_ARC_CAP = 60          # most coins the arcade pays per day
+    C6_LEFTY_BONUS = 20      # extra income once Lefty is salvaged
+    C6_DUO_BONUS = 15        # extra income per salvaged member (Molten Freddy, Scrap Baby)
+
+    def c6_done(k):
+        return store.c6[k] in ("passed", "fixed")
+
+    def c6_inc_total(over=None):
+        lv = dict(store.c6_lv)
+        lv.update(over or {})
+        total = 0
+        for cat, ladder, _l in C6_CATS:
+            if lv[cat] > 0:
+                total += ladder[lv[cat] - 1][2]
+        if lv["gang"] >= 4 and c6_done("lefty"):
+            total += C6_LEFTY_BONUS
+        if lv["gang"] >= 5:
+            total += C6_DUO_BONUS * len([k for k in ("moltenfreddy", "scrapbaby") if c6_done(k)])
+        return total
+
+    def c6_cost(cat, lv):
+        ladder = dict((c, l) for c, l, _x in C6_CATS)[cat]
+        base = ladder[lv][1]
+        if cat == "gang" and lv == 3 and c6_done("lefty"):
+            base = int(base * 1.5)
+        if cat == "gang" and lv == 4:
+            n = len([k for k in ("moltenfreddy", "scrapbaby") if c6_done(k)])
+            base = int(base * (1 + 0.25 * n))
+        return base
+
+    def c6_lock(cat, lv):
+        if cat != "gang":
+            return None
+        need = [1, 1, 2, 2, 3, 3, 3, 3, 3][lv]
+        if store.c6_lv["stage"] < need:
+            return "Needs the " + ["", "Small", "Medium", "Large"][need] + " Stage" + (" (stage maxed)" if lv == 7 else "")
+        return None
+
+    def c6_extra(cat, lv):
+        if cat != "gang":
+            return None
+        if lv == 3:
+            return ("Lefty is salvaged: +%d per night, and this costs more." % C6_LEFTY_BONUS) if c6_done("lefty") else \
+                   ("Buy before the salvage: if you salvage Lefty, +%d per night." % C6_LEFTY_BONUS)
+        if lv == 4:
+            n = len([k for k in ("moltenfreddy", "scrapbaby") if c6_done(k)])
+            return "%d of 2 salvaged: +%d per night each. Costs more once they're salvaged." % (n, C6_DUO_BONUS)
+        return None
+
+    def c6_rows():
+        rows = []
+        for cat, ladder, label in C6_CATS:
+            lv = store.c6_lv[cat]
+            if lv >= len(ladder):
+                rows.append(dict(cat=cat, label=label, maxed=True, lvtxt="owned %d of %d" % (lv, len(ladder)), title=ladder[-1][0]))
+                continue
+            t = ladder[lv]
+            cost = c6_cost(cat, lv)
+            rows.append(dict(cat=cat, label=label, maxed=False, title=t[0], desc=t[3], cost=cost,
+                             now=c6_inc_total(), new=c6_inc_total({cat: lv + 1}), why=c6_lock(cat, lv),
+                             afford=store.coins >= cost, extra=c6_extra(cat, lv),
+                             lvtxt="owned %d of %d" % (lv, len(ladder))))
+        return rows
+
+    def c6_buy(cat):
+        lv = store.c6_lv[cat]
+        cost = c6_cost(cat, lv)
+        if store.coins >= cost and not c6_lock(cat, lv):
+            store.coins -= cost
+            store.c6_lv[cat] = lv + 1
+            renpy.notify("Bought. Income per night: %d" % c6_inc_total())
+            renpy.play("audio/chime.wav", channel="sound")
+
     def c6_active():
         return ["scraptrap"] + [k for k in SALV_ORDER if store.c6[k] == "failed"]
 
@@ -45,6 +140,9 @@ label chapter6_start:
     $ guard_name = persistent.guard_name or "Mike"
     $ coins = 60
     $ c6_day = 0
+    $ c6_lv = {"stage": 0, "ball": 0, "deco": 0, "arcade": 0, "gang": 0}
+    $ c6_worked = False
+    $ c6_arc_today = 0
     $ c6 = {"moltenfreddy": None, "scrapbaby": None, "lefty": None}
     scene black
     with dissolve
@@ -73,49 +171,82 @@ label chapter6_start:
 
 
 ## ------------------------------------------------------------------ DAYS
+## No fixed number of actions. In the shop you can buy income, upgrades and
+## retries in any combination, until you run out of coins or press Continue.
 label c6_day_hub:
     $ c6_day += 1
     $ night = c6_day
+    $ c6_worked = False
+    $ c6_arc_today = 0
     $ quick_menu = True
     scene bg pz_day
     with dissolve
-    show screen pz_hud
     $ renpy.notify("Good moment to save your game.")
     if c6_day == 1:
         "Day 1. Nothing's broken yet. Nothing has been salvaged yet."
-        "Work first. Coins will matter."
+        "Work first. Every coin counts, and then there's the shop."
     elif c6_day == 5:
         "Day 5. The last day."
     else:
         "Day [c6_day]."
-label c6_day_menu:
-    python:
-        items = [("Work a shift (earn coins)", "work")]
-        for _k in SALV_ORDER:
-            if c6[_k] == "failed":
-                _n = ANIM[_k]["name"]
-                _cost = C6[_k]["cost"]
-                items.append(("Repair %s (parts: %d coins or more)" % (_n, _cost), ("repair", _k) if coins >= _cost else None))
-                items.append(("Retry the salvage on %s (%d coins, no day used)" % (_n, C6_RETRY), ("retry", _k) if coins >= C6_RETRY else None))
-        items.append(("How Chapter 6 works", "help"))
-        _c = renpy.display_menu(items)
+label c6_shop:
+    scene bg pz_day
+    $ _a = renpy.call_screen("pz_shop")
     if config.developer and getattr(store, "_salv_len", None):
-        $ open("/tmp/devlog.txt", "a").write("ch6 day=%s coins=%s choice=%s\n" % (c6_day, coins, _c))
-    if _c == "help":
+        $ open("/tmp/devlog.txt", "a").write("ch6 day=%s coins=%s inc=%s act=%s\n" % (c6_day, coins, c6_inc_total(), _a))
+    if _a == "go":
+        jump c6_night_play
+    elif _a == "help":
         call screen pz_intro
-        jump c6_day_menu
-    elif _c == "work":
+    elif _a == "work":
         call c6_work
-    elif _c[0] == "retry":
+    elif _a == "arcade":
+        call c6_arcade
+    elif _a[0] == "buy":
+        $ c6_buy(_a[1])
+    elif _a[0] == "retry":
         $ coins -= C6_RETRY
-        call c6_salvage(_c[1], True)
-        jump c6_day_menu
+        call c6_salvage(_a[1], True)
+    elif _a[0] == "repair":
+        call c6_repair(_a[1])
+    jump c6_shop
+
+
+label c6_arcade:
+    scene bg pz_day
+    python:
+        _al = c6_lv.get("arcade", 0)
+        _items = [("Flappy Parrot (1 coin per point)", "flap")]
+        _items.append(("Afton Run (1 coin per 100 points)", "dino") if _al >= 2 else ("Afton Run (locked: Arcade upgrade 1)", "locked"))
+        _items.append(("Duck Dive (1 coin per fish)", "duck") if _al >= 3 else ("Duck Dive (locked: Arcade upgrade 2)", "locked"))
+        _items.append(("Leave the arcade", "back"))
+        _g = renpy.display_menu(_items)
+    if _g == "back":
+        return
+    if _g == "locked":
+        "That cabinet isn't hooked up yet. Buy more arcade machines in the shop."
+        jump c6_arcade
+    $ _left = max(0, C6_ARC_CAP - c6_arc_today)
+    if _g == "flap":
+        $ _sc = renpy.call_screen("flappy_game")
+        $ _won = int(_sc)
+    elif _g == "duck":
+        $ _sc = renpy.call_screen("duckdive_game")
+        $ _won = int(_sc)
     else:
-        call c6_repair(_c[1])
-        if _return == "never":
-            jump c6_day_menu
-    hide screen pz_hud
-    jump c6_night_play
+        $ _sc = renpy.call_screen("dino_game")
+        $ _won = int(_sc) // 100
+    $ _won = min(_won, _left)
+    $ coins += _won
+    $ c6_arc_today += _won
+    if config.developer and getattr(store, "_autohit", False):
+        $ config.skipping = "fast"
+        $ open("/tmp/devlog.txt", "a").write("ch6 arcade %s score=%s coins=%s\n" % (_g, _sc, _won))
+    if _won > 0:
+        "That's [_won] coins from the machine. ([c6_arc_today] of [C6_ARC_CAP] today.)"
+    else:
+        "No coins from that one."
+    return
 
 
 label c6_work:
@@ -123,6 +254,7 @@ label c6_work:
     with dissolve
     "I clock in. Boxes of parts, a soldering iron, a stack of paperwork."
     "The work is steady. Make a mistake and it costs time. Do it right and it pays."
+    $ c6_worked = True
     python:
         _earn = 40 + 10 * c6_day
         for _i in range(2):
@@ -303,6 +435,11 @@ label c6_night_play:
         call c6_salvage(SALV_ORDER[night - 1])
     if night >= 5:
         jump ch6_end
+    $ _pay = c6_inc_total()
+    if _pay > 0:
+        $ coins += _pay
+        play sound "audio/chime.wav"
+        "The night's takings: [_pay] coins."
     jump c6_day_hub
 
 

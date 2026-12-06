@@ -186,6 +186,22 @@ init python:
             return "work"
         return vals[0]
 
+init python:
+    def _c6_shop_bot():
+        s = store
+        for k in SALV_ORDER:
+            if s.c6[k] == "failed" and s.coins >= C6[k]["cost"]:
+                return ("repair", k)
+        if not s.c6_worked:
+            return "work"
+        if s.c6_lv["arcade"] >= 1 and s.c6_arc_today == 0:
+            return "arcade"
+        for cat, ladder, _l in C6_CATS:
+            lv = s.c6_lv[cat]
+            if lv < len(ladder) and not c6_lock(cat, lv) and s.coins >= c6_cost(cat, lv):
+                return ("buy", cat)
+        return "go"
+
 label _c6_setup:
     python:
         _autohit = True
@@ -199,6 +215,8 @@ label _c6_setup:
         def _cs6(name, *a, **k):
             if name in ("pz_intro", "pz_controls", "salvage_intro"):
                 return None
+            if name == "pz_shop":
+                return _c6_shop_bot()
             return _orig_cs6(name, *a, **k)
         renpy.call_screen = _cs6
     return
@@ -251,3 +269,37 @@ label devtest_ch6_retry:
         c6 = {"moltenfreddy": "failed", "scrapbaby": "failed", "lefty": "failed"}
         c6_day = 2
     jump c6_day_hub_n5
+
+label devtest_ch6_shop:
+    python:
+        reset_chapter_state(6)
+        coins = 320
+        c6_day = 2
+        c6_lv = {"stage": 2, "ball": 1, "deco": 1, "arcade": 3, "gang": 3}
+        c6 = {"moltenfreddy": "failed", "scrapbaby": None, "lefty": None}
+        c6_tab = "income"
+    call screen pz_shop
+    return
+
+label devtest_ch6_shop_repair:
+    python:
+        reset_chapter_state(6)
+        coins = 320
+        c6_day = 3
+        c6_lv = {"stage": 2, "ball": 1, "deco": 1, "arcade": 3, "gang": 3}
+        c6 = {"moltenfreddy": "failed", "scrapbaby": "passed", "lefty": "failed"}
+        c6_tab = "repair"
+    call screen pz_shop
+    return
+
+label devtest_flappy:
+    python:
+        _autohit = True
+        reset_chapter_state(6)
+    $ _r = renpy.call_screen("flappy_game")
+    $ open("/tmp/devlog.txt", "a").write("flappy %s\n" % _r)
+    $ _r = renpy.call_screen("dino_game")
+    $ open("/tmp/devlog.txt", "a").write("dino %s\n" % _r)
+    $ _r = renpy.call_screen("duckdive_game")
+    $ open("/tmp/devlog.txt", "a").write("duck %s\n" % _r)
+    return

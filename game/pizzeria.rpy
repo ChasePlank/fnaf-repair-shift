@@ -590,7 +590,8 @@ screen pz_intro():
         xsize 1500
         text "HOW CHAPTER 6 WORKS" size 64 bold True color "#c8102e" xalign 0.5
         null height 6
-        text "{b}Days:{/b} one action each. {b}Work{/b} for coins, or {b}repair{/b} an animatronic that's been coming for you. Coins buy parts." size 30 color "#dddddd"
+        text "{b}Days:{/b} a shop with two tabs. {b}Income{/b} (stage, ball pit, arcade, decorations, animatronics) pays you coins after every night. {b}Repair{/b} has salvage retries and repairs. Buy what you like until you can't afford anything, or press {b}Continue{/b} for the night." size 30 color "#dddddd"
+        text "{b}Work{/b} once a day for quick coins. The {b}arcade{/b} (Flappy and Dino) pays a little too." size 30 color "#dddddd"
         text "{b}Nights:{/b} real time, {b}5 minutes{/b}. Scraptrap is always coming. You can't repair him. You can only hold him off." size 30 color "#dddddd"
         text "{b}Salvage:{/b} at 6 AM after Nights 1 to 3, something drags itself in. Shock its glowing eyes at the right moment. Fail and it {b}comes back every night{/b}. A salvage is never death. You can pay to retry." size 30 color "#dddddd"
         text "{b}Repair:{/b} four skill checks (arms, legs, face, full repair). Fail one and you die, so save in the day." size 30 color "#dddddd"
@@ -639,3 +640,107 @@ screen salvage_intro():
         text "• Fail, and it will {b}show up every night{/b}. You can pay coins to try again in the day. This is never death." size 30 color "#dddddd"
         null height 16
         textbutton "Start" action Return() xalign 0.5 text_size 48
+
+
+## ---------------------------------------------------------------- the shop
+screen pz_shop():
+    modal True
+    add "bg pz_day"
+    add Solid("#000000d0")
+    ## ---- top bar
+    frame:
+        xfill True
+        ysize 110
+        padding (40, 20)
+        background "#000000"
+        hbox:
+            spacing 70
+            yalign 0.5
+            text "DAY [c6_day] of 5" size 44 bold True color "#eeeeee"
+            text "COINS: [coins]" size 44 bold True color "#ffd23f"
+            text "INCOME PER NIGHT: [c6_inc_total()]" size 44 bold True color "#7cff9a"
+    ## ---- tabs
+    hbox:
+        xpos 60
+        ypos 130
+        spacing 20
+        textbutton "INCOME" action SetVariable("c6_tab", "income") text_size 44 text_bold True text_color ("#ffffff" if c6_tab == "income" else "#888888") text_hover_color "#ffffff"
+        textbutton "REPAIR" action SetVariable("c6_tab", "repair") text_size 44 text_bold True text_color ("#ffffff" if c6_tab == "repair" else "#888888") text_hover_color "#ffffff"
+    viewport:
+        xpos 60
+        ypos 210
+        xsize 1800
+        ysize 690
+        scrollbars "vertical"
+        mousewheel True
+        draggable True
+        vbox:
+            spacing 14
+            xsize 1740
+            if c6_tab == "income":
+                hbox:
+                    spacing 30
+                    textbutton "WORK A SHIFT (once a day)" action Return("work") sensitive (not c6_worked) text_size 36 text_bold True text_color "#ffffff" text_insensitive_color "#555555" text_hover_color "#ffd23f"
+                    if c6_lv["arcade"] >= 1:
+                        textbutton "PLAY THE ARCADE (paid today: [c6_arc_today] of [C6_ARC_CAP])" action Return("arcade") text_size 36 text_bold True text_color "#ffffff" text_hover_color "#ffd23f"
+                for r in c6_rows():
+                    frame:
+                        xfill True
+                        padding (24, 14)
+                        background "#1a1012"
+                        hbox:
+                            xfill True
+                            vbox:
+                                xsize 1180
+                                spacing 4
+                                text ("%s   (%s)" % (r["title"], r["lvtxt"])) size 36 bold True color "#eeeeee"
+                                if r["maxed"]:
+                                    text "Maxed out." size 28 color "#7cff9a"
+                                else:
+                                    text r["desc"] size 26 color "#bbbbbb"
+                                    text ("Income per night: [r['now']] -> [r['new']]   (+%d)" % (r["new"] - r["now"])) size 30 color "#7cff9a"
+                                    if r["extra"]:
+                                        text r["extra"] size 24 color "#ffb347"
+                                    if r["why"]:
+                                        text r["why"] size 26 color "#ff5a6e"
+                            if not r["maxed"]:
+                                textbutton ("BUY  %d" % r["cost"]):
+                                    action Return(("buy", r["cat"]))
+                                    sensitive (r["afford"] and not r["why"])
+                                    yalign 0.5
+                                    xalign 1.0
+                                    text_size 42
+                                    text_bold True
+                                    text_color "#ffd23f"
+                                    text_insensitive_color "#555555"
+            else:
+                text "Salvaged animatronics that got loose will attack every night until you deal with them. Retrying a salvage costs [C6_RETRY] coins." size 28 color "#bbbbbb"
+                for k in SALV_ORDER:
+                    frame:
+                        xfill True
+                        padding (24, 14)
+                        background "#1a1012"
+                        hbox:
+                            xfill True
+                            vbox:
+                                xsize 900
+                                spacing 4
+                                text ANIM[k]["name"] size 38 bold True color "#eeeeee"
+                                if c6[k] is None:
+                                    text "Not salvaged yet. It shows up at 6 AM on Night [SALV_ORDER.index(k) + 1]." size 28 color "#bbbbbb"
+                                elif c6[k] == "failed":
+                                    text "Loose. It attacks every night." size 28 color "#ff5a6e"
+                                elif c6[k] == "passed":
+                                    text "Salvaged. It won't attack." size 28 color "#7cff9a"
+                                else:
+                                    text "Repaired. It's on your side." size 28 color "#7cff9a"
+                            if c6[k] == "failed":
+                                vbox:
+                                    xalign 1.0
+                                    yalign 0.5
+                                    spacing 8
+                                    textbutton ("RETRY SALVAGE  %d" % C6_RETRY) action Return(("retry", k)) sensitive (coins >= C6_RETRY) text_size 38 text_bold True text_color "#ffd23f" text_insensitive_color "#555555"
+                                    textbutton ("REPAIR  from %d" % C6[k]["cost"]) action Return(("repair", k)) sensitive (coins >= C6[k]["cost"]) text_size 38 text_bold True text_color "#ffd23f" text_insensitive_color "#555555"
+    ## ---- bottom bar
+    textbutton "How Chapter 6 works" action Return("help") xpos 60 ypos 960 text_size 30 text_color "#9a9aa2" text_hover_color "#ffffff"
+    textbutton "CONTINUE TO NIGHT >" action Return("go") xalign 0.98 yalign 0.97 text_size 54 text_bold True text_color "#ff4060" text_hover_color "#ffffff"

@@ -123,6 +123,10 @@ default ch5_i = 0
 ## Chapter 6
 default coins = 60
 default c6_day = 0
+default c6_lv = {"stage": 0, "ball": 0, "deco": 0, "arcade": 0, "gang": 0}
+default c6_worked = False
+default c6_arc_today = 0
+default c6_tab = "income"
 default c6 = {"moltenfreddy": None, "scrapbaby": None, "lefty": None}   # None / failed / passed / fixed
 default persistent.ch6_fixed = 0
 default persistent.ch6_salv_seen = False

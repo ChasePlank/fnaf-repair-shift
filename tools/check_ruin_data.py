@@ -5,17 +5,20 @@ body = src.split("## ---- BEGIN DATA")[1].split("\n", 1)[1].split("## ---- END D
 body = "\n".join(l[4:] if l.startswith("    ") else l for l in body.split("\n"))
 ns = {}
 exec(body, ns)
-R, B, SAFE, ALC = ns["RUIN_ROOMS"], ns["RUIN_BORDER"], ns["RUIN_SAFE"], ns["RUIN_ALC"]
+R, B, SAFE, ALC = dict(ns["RUIN_ROOMS"]), ns["RUIN_BORDER"], ns["RUIN_SAFE"], ns["RUIN_ALC"]
+R["pit"] = ns["RUIN_FINALE"]
 def hit(x, y, h, r):
     return x + h > r[0] and x - h < r[0] + r[2] and y + h > r[1] and y - h < r[1] + r[3]
 bad = 0
 def err(*a):
     global bad; bad += 1; print("BAD", *a)
 for name, d in R.items():
-    walls = B + d["blocks"] + [SAFE]
+    walls = B + d["blocks"] + ([] if name == "pit" else [SAFE])
     solid = walls + ([ALC] if name == "bowl" else [])
     pts = [("lore " + l[0], l[1], l[2]) for l in d["lore"]] + [("part " + p[0], p[1], p[2]) for p in d["parts"]]
     pts += [("gen", x, y) for x, y in d.get("gens", [])] + [("sign", x, y) for x, y in d.get("signs", [])]
+    if name == "pit":
+        pts += [("fuse",) + tuple(d["fuse"]), ("window",) + tuple(d["window"])]
     for n, x, y in pts:
         for w in solid + ([ALC] if name != "bowl" and "alc" not in d else []):
             if hit(x, y, 30, w): err(name, n, "overlaps", w)

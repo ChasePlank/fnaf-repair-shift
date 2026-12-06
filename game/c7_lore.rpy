@@ -122,4 +122,17 @@ init 1 python:
         "fazer_plush": ("Glam Freddy plush",
                         "A Glamrock Freddy plush, by a broken S.T.A.F.F. bot with a green flag. The tag: 'Superstar!'",
                         "Superstar. He's the one I'm most afraid of, and the one that deserves it most."),
+        ## ---------------------------------------------------------------- The pit (finale)
+        "pit1": ("Burned dining room",
+                 "Black timbers. A show stage with a curtain still on the rail, burnt to threads. The remains of tables. The sign over the door is a pizzeria's sign, from decades ago.",
+                 "It looks like the first place I worked. Just much older, and just much worse."),
+        "pit2": ("Faz Tokens",
+                 "A pile of Faz Tokens fused together by heat. Old and outdated. A collector's item.",
+                 "Somebody wanted these. Nobody came back for them."),
+        "pit3": ("Candy Cadet",
+                 "A Candy Cadet machine, melted into the floor. It still has its slot. The lights are out.",
+                 "An old arcade fixture, a long way from the arcade."),
+        "pit4": ("M.X.E.S",
+                 "A broken M.X.E.S unit, a part of the ruined machinery. Cables lead from it deeper into the pizzeria, toward the back.",
+                 "The cables go east. Whatever's powering this place, I should follow it."),
     })

@@ -174,6 +174,7 @@ label chapter7_start:
         store.c7_unlocked = ["atrium"]
         store.c7_curtain = store.c7_bonnie_found = store.c7_eclipse = store.c7_moon_down = store.c7_moon_warned = False
         store.c7_moon_lvl = 0
+        store.c7_fin_broken = store.c7_fin_fuse = False
         store.c7_pos = None
     scene black
     with dissolve
@@ -272,6 +273,8 @@ label c7_play:
         jump c7_play
     if _r == "reboot":
         jump c7_reboot
+    if _r == "burn":
+        jump c7_burn
     if isinstance(_r, tuple) and _r[0] == "lore":
         $ c7_lore_id = _r[1]
         call c7_note
@@ -293,7 +296,7 @@ label c7_note:
     if c7_lore_id == "body":
         if not c7_bonnie_found:
             $ c7_bonnie_found = True
-            "Somewhere in the plex, panels that were never there slide open. I can feel it. Blue parts. Hidden in the Atrium, Roxy Raceway, Monty's Gator Golf and the Kitchen."
+            "Somewhere in the plex, panels that were never there slide open. I can feel it. Blue parts, hidden in a panel in every room I've already searched. A bonus. Nobody needs him, but he'd come back if I did."
     python:
         _room = c7_room
         _new = c7_refresh_unlocks()
@@ -598,21 +601,84 @@ label c7_death:
 ## ------------------------------------------------------------------ the end
 label c7_sinkhole:
     $ quick_menu = True
+    $ _bot = config.developer and getattr(store, "_c7_bot", False)
+    if not _bot:
+        if c7_eclipse:
+            "The ring of broken concrete is just ahead. Everyone I fixed is already waiting there. Eclipse hovers at my shoulder."
+        else:
+            "The ring of broken concrete is just ahead. Everyone I fixed is already waiting there. Eclipse isn't with me. He isn't required, but he'd help, and the Daycare is still open."
+        "{b}WARNING.{/b} Past this point is the finale. Once I go down, I can't come back up until it's over."
+        menu:
+            "Go down the Sinkhole":
+                pass
+            "Not yet":
+                jump c7_map
     stop music fadeout 1.0
     scene black
     with slowfade
-    "Everyone I fixed is standing behind me. Freddy. Chica. Monty. Roxy."
+    gfr "We're with you, [guard_name]."
+    gch "All the way down!"
+    mon "Not my first hole."
+    rox "I can't see it, but I can feel the air coming up. It's hot."
+    if c7_eclipse:
+        ecl "Safety Mode. I will stay close."
     if c7_rep["bonnie"] >= 2:
-        "And Bonnie, too, rabbit ears held high."
-    "The floor ends at a ring of broken concrete and twisted rebar. Below it the sinkhole opens like a mouth, and at the bottom there are black timbers, ash, and the shape of a burned pizzeria."
-    "The air is hot. It smells of old smoke."
-    g "He's down there."
-    "Something moves in the ash. Something tall, with a jaw that clicks, with burned fur hanging in strips."
-    btr "...You."
-    btr "I knew you'd follow."
-    btr "You brought them with you? They can't fix this."
-    g "We'll see."
-    "He lifts his head. The embers in his eyes flare."
+        "And Bonnie, too, rabbit ears held high, a few steps behind the others."
+    "The floor ends at a ring of twisted rebar. Below it the Sinkhole opens like a mouth. There's no stairway, only a drop into the dark."
+    gfr "That's a long fall for someone without a chest. Come here."
+    "Freddy's chest opens. I climb in, and it closes around me. It's dark and warm and smells of old stage smoke."
+    "Then the floor is gone, and there's only falling. A hard stop. Metal screams."
+    "The chest opens. Freddy sets me down on my feet."
+    gfr "Landed."
+    "The others thump down around us, one by one. Monty, Chica, Roxy. Nobody is broken."
+    scene black
+    with dissolve
+    "Black timbers, ash, and warped tile. A sign hangs from one chain: FAZBEAR'S. Beneath it, the dining room of a pizzeria, older and smaller than any I've seen. It's been burned and left to rot."
+    "It looks like the first place I ever worked. It's what that place would look like after decades of rain and fire."
+    g "Everybody, spread out. Look for him. Anything that opens, anything that works."
+    gch "Splitting up in a scary place. What could go wrong?"
+    mon "Don't worry. I'm the scary thing."
+    "They fan out in the dark. I hear them. Freddy's step, Chica's voice, claws on tile."
+    "{i}Claws (V) tear barriers apart. X-ray (X) shows what hides. Freddy's chest (Q) and Chica's voice (C) take 30 seconds to recover.{/i}"
+    $ c7_room = "pit"
+    $ c7_pos = None
+    jump c7_play
+
+
+label c7_burn:
+    $ quick_menu = True
+    stop music fadeout 1.0
+    scene black
+    with dissolve
+    "The last door opens onto a small room with a humming light. Cables run across the floor. At the far end there's a window, and behind it a recharge station."
+    "It is working. Wires and tubes feed into a body inside it. It's blackened, wrecked, with strips of burned fur and a jaw hanging loose. The station is keeping him alive."
+    "His eyes flick open. Two embers."
+    "A hand hits the glass with a bang. The whole window shakes."
+    btr "{size=60}YOU.{/size}"
+    with hpunch
+    "He can't get out. Not yet. The glass holds, and the cables pull taut."
+    g "Burntrap."
+    btr "You came all this way. To the one place I'm going to keep."
+    "Then, behind me, something heavy slams. The door I came through shuts, and a bolt falls into place. I pull on it. Nothing."
+    with hpunch
+    play sound "audio/shock.wav"
+    g "No. No, no."
+    btr "Now it's only us."
+    scene black
+    with dissolve
+    "Far from the room, the sound rolls through the pizzeria like a gunshot."
+    show text "{size=40}Somewhere in the ruin...{/size}" at truecenter
+    with dissolve
+    pause 1.5
+    hide text
+    gch "What was that?"
+    rox "That was a door. A big one. I know that sound."
+    mon "It came from the east wing. Where [guard_name] went."
+    gfr "He's in trouble. All of you. Move."
+    if c7_eclipse:
+        ecl "Hallway clear. Running. Following the sound."
+    "Four sets of feet hit the floor at once. Claws on tile. A chest plate rattling. A voice box shouting into the dark."
+    gch "{b}[guard_name]! HOLD ON!{/b}"
     scene black
     with hpunch
     $ persistent.endings.add("ch7_sinkhole")

@@ -110,5 +110,6 @@ Top-down stealth (`game/ruin.rpy`, story in `game/chapter7.rpy`). All art is dra
 - About 50 lore notes (`game/c7_lore.rpy` and `chapter7.rpy`). Each room has required notes that gate the story and optional ones. The HUD and map show lore found.
 - Moon: every repair makes him hunt the player (faster and sharper). The flashlight stuns him briefly. The real fix is the Daycare: turn on both generators, then use the wrench to reboot him into Eclipse. Eclipse shows part hints and forgives one mistake per repair.
 - Lore is from the canon games. The Bonnie note is prefixed "(this is only a theory)".
-- The Sinkhole currently ends at "To be continued": the final fight is not written.
+- Bonnie is an optional secret. Nothing requires him.
+- Finale: choosing the Sinkhole shows a no-return warning. The restored Glamrocks (and Eclipse, suggested but not required) meet the player, Freddy carries the player down in his chest (not the invincibility ability), and the team splits up in the run-down pizzeria (the Pit room). In the Pit, Freddy's chest and Chica's voice have a 30 second cooldown. Monty's claws (V) are unlimited but need a barrier nearby, and Roxy's x-ray (X) is unlimited but needs a hidden part in the room (a fuse). The fuse powers the door to Burntrap's recharge room. He slams the glass, the door shuts behind the player, and the allies run to the sound. The chapter then ends at "To be continued": the final fight is not written.
 - Tests: `tools/check_ruin_data.py` checks room data and reachability; `devtest_ch7_bot` plays the whole chapter.

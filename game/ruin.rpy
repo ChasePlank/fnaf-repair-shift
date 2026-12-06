@@ -122,6 +122,17 @@ init -4 python:
             gens=[(300, 320), (1500, 860)],
             foes=[]),
     }
+    ## the finale: the run-down pizzeria at the bottom of the Sinkhole
+    RUIN_FINALE = dict(
+        title="The Pit", floor="#1c1410", wall="#4a3a30",
+        blocks=[(400, 300, 200, 100), (400, 680, 200, 100), (800, 300, 200, 100), (800, 680, 200, 100),
+                (1280, 60, 60, 380), (1280, 640, 60, 380), (1520, 60, 40, 280), (1560, 300, 80, 40), (1760, 300, 100, 40)],
+        hides=[], lore=[("pit1", 260, 340), ("pit2", 700, 540), ("pit3", 1000, 880), ("pit4", 1500, 560)],
+        parts=[], foes=[],
+        barrier=(1280, 440, 60, 200),      # rubble. Monty's claws tear it open.
+        door=(1640, 300, 120, 40),         # the recharge room door. It opens when the fuse is in.
+        fuse=(1500, 880),                  # hidden. Only Roxy's x-ray shows it.
+        window=(1700, 220), capsule=(1760, 110))
     RUIN_BODY = ("body", 1730, 500)   # Bonnie's lore piece, in the Bowl pocket
     RUIN_PART_SLOTS = [p[0] for _r in RUIN_ROOMS.values() for p in _r["parts"]]
     RUIN_EARLY_SLOTS = [p[0] for _n in RUIN_EARLY for p in RUIN_ROOMS[_n]["parts"]]
@@ -162,7 +173,9 @@ init -4 python:
         def __init__(self, room, **kw):
             super(RuinRoom, self).__init__(**kw)
             self.room = room
-            self.d = RUIN_ROOMS[room]
+            self.fin = (room == "pit")
+            self.d = RUIN_FINALE if self.fin else RUIN_ROOMS[room]
+            self.fuse_t = 0.0
             self.px, self.py = RUIN_START
             if store.c7_pos and store.c7_pos_room == room:
                 self.px, self.py = store.c7_pos
@@ -196,7 +209,7 @@ init -4 python:
             self.chest_cd = 0.0
             self.voice_cd = 0.0
             self.voice_fx = 0.0
-            if (room == "daycare" or store.c7_moon_lvl > 0) and not store.c7_eclipse:
+            if (room == "daycare" or store.c7_moon_lvl > 0) and not store.c7_eclipse and not self.fin:
                 lvl = max(1, store.c7_moon_lvl)
                 if room == "daycare" and store.c7_moon_down:
                     self.foes.append(dict(key="moon", form=0, x=960.0, y=700.0, wp=[(960, 700)], wi=0, state="down",
@@ -230,6 +243,12 @@ init -4 python:
 
         def _walls(self):
             w = list(RUIN_BORDER) + list(self.d["blocks"])
+            if self.fin:
+                if not store.c7_fin_broken:
+                    w.append(self.d["barrier"])
+                if not store.c7_fin_fuse:
+                    w.append(self.d["door"])
+                return w
             if not self._alc_open():
                 if self.room == "bowl" or "alc" in self.d:
                     w.append(RUIN_ALC)
@@ -296,11 +315,21 @@ init -4 python:
                 if k == pygame.K_c:
                     self._voice()
                     raise renpy.IgnoreEvent()
+                if k == pygame.K_v and self.fin:
+                    self._claws()
+                    raise renpy.IgnoreEvent()
+                if k == pygame.K_x and self.fin:
+                    self._xray()
+                    raise renpy.IgnoreEvent()
             elif ev.type == pygame.KEYUP:
                 self.keys.discard(ev.key)
             elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
                 if 1600 <= x <= 1850 and 920 <= y <= 1010:
                     self._action()
+                elif self.fin and 480 <= x <= 730 and 920 <= y <= 1010:
+                    self._claws()
+                elif self.fin and 200 <= x <= 450 and 920 <= y <= 1010:
+                    self._xray()
                 elif 1320 <= x <= 1570 and 920 <= y <= 1010:
                     self._flash()
                 elif store.c7_rep["freddy"] >= 2 and 1040 <= x <= 1290 and 920 <= y <= 1010:
@@ -348,7 +377,7 @@ init -4 python:
                 self._say("Freddy's chest is still closing.", 1.5)
                 return
             self.chest_t = 10.0
-            self.chest_cd = 40.0
+            self.chest_cd = 30.0 if self.fin else 40.0
             self._say("Freddy: \"Get in. I've got you.\"", 2.5)
 
         def _voice(self):
@@ -358,7 +387,7 @@ init -4 python:
             if self.voice_cd > 0:
                 self._say("Chica is out of breath.", 1.5)
                 return
-            self.voice_cd = 15.0
+            self.voice_cd = 30.0 if self.fin else 15.0
             self.voice_fx = 0.6
             n = 0
             for f in self.foes:
@@ -366,6 +395,23 @@ init -4 python:
                     f["stun"] = 4.0
                     n += 1
             self._say("Chica: \"LET'S EAT!\" (%d stunned)" % n if n else "Chica sings. Nothing was close enough to hear.", 2.0)
+
+        def _claws(self):
+            ## Monty (finale): infinite, but there has to be a barrier to tear.
+            if self._near_rect(self.d["barrier"], 90) and not store.c7_fin_broken:
+                store.c7_fin_broken = True
+                renpy.sound.play("audio/shock.wav", channel="sound")
+                self._say("Monty: \"Stand back.\" The rubble comes apart in his claws.", 3.0)
+            else:
+                self._say("Monty's claws are ready. There's nothing here to break.", 2.0)
+
+        def _xray(self):
+            ## Roxy (finale): infinite, but there has to be a part in the room.
+            if store.c7_fin_fuse:
+                self._say("Roxy: \"Nothing left that I can see.\"", 2.0)
+            else:
+                self.fuse_t = 8.0
+                self._say("Roxy: \"There. Something is humming behind the wall.\"", 3.0)
 
         def _flash(self):
             ## the flashlight: it stuns Moon (and only Moon) for a few seconds.
@@ -435,6 +481,22 @@ init -4 python:
             self.voice_fx = max(0.0, self.voice_fx - dt)
             self.flash_cd = max(0.0, self.flash_cd - dt)
             self.flash_fx = max(0.0, self.flash_fx - dt)
+            self.fuse_t = max(0.0, self.fuse_t - dt)
+            if self.fin:
+                fx, fy = self.d["fuse"]
+                if self.fuse_t > 0 and not store.c7_fin_fuse and math.hypot(fx - self.px, fy - self.py) < 40:
+                    store.c7_fin_fuse = True
+                    renpy.sound.play("audio/chime.wav", channel="sound")
+                    self._say("A fuse. Somewhere, a heavy door unlocks.", 3.0)
+                for (lid, x, y) in self.d["lore"]:
+                    if lid not in store.c7_read and math.hypot(x - self.px, y - self.py) < 46:
+                        self._finish(("lore", lid))
+                        return
+                wx, wy = self.d["window"]
+                if store.c7_fin_fuse and math.hypot(wx - self.px, wy - self.py) < 70:
+                    self._finish("burn", keep=False)
+                    return
+                return
             ## --- pick things up
             for (slot, x, y) in self._parts():
                 if slot not in store.c7_got and math.hypot(x - self.px, y - self.py) < 36:
@@ -573,6 +635,18 @@ init -4 python:
             return out
 
         def _bot_target(self):
+            if self.fin:
+                for (lid, x, y) in self.d["lore"]:
+                    if lid not in store.c7_read:
+                        return (x, y)
+                if not store.c7_fin_broken:
+                    self.px, self.py = self.d["barrier"][0] - 40, 540
+                    self._claws()
+                    return (self.px, self.py)
+                if not store.c7_fin_fuse:
+                    self.fuse_t = 5.0
+                    return self.d["fuse"]
+                return self.d["window"]
             ## dev bot: lore first, then parts, signs, the body, the terminal, then out.
             for (lid, x, y) in self.d["lore"]:
                 if lid not in store.c7_read:
@@ -615,10 +689,13 @@ init -4 python:
             for gx in range(120, 1860, 120):
                 R("#ffffff08", gx, 60, 2, 960)
             ## safe room
-            R("#12304a", *RUIN_SAFE)
-            self._text(rv, "SAFE ROOM", 24, "#7ec8ff", RUIN_SAFE[0] + RUIN_SAFE[2] / 2, RUIN_SAFE[1] + 12, st, at)
+            if not self.fin:
+                R("#12304a", *RUIN_SAFE)
+                self._text(rv, "SAFE ROOM", 24, "#7ec8ff", RUIN_SAFE[0] + RUIN_SAFE[2] / 2, RUIN_SAFE[1] + 12, st, at)
             ## the pocket
-            if self._alc_open():
+            if self.fin:
+                pass
+            elif self._alc_open():
                 R("#2a2a36" if self.room != "bowl" else "#2a1e2e", *RUIN_ALC)
             else:
                 R("#15151c", *RUIN_ALC)
@@ -637,11 +714,33 @@ init -4 python:
                 R("#2a1a40", x + 8, y + 8, w - 16, h - 16)
                 self._text(rv, "HIDE", 20, "#c8a8ff", x + w / 2, y + h / 2 - 12, st, at)
             ## exit and terminal
-            R("#1f6a2e", *RUIN_EXIT)
-            self._text(rv, "EXIT", 24, "#a8ffb8", RUIN_EXIT[0] + 30, RUIN_EXIT[1] + 85, st, at)
-            R("#8a96a8", RUIN_TERM[0] - 34, RUIN_TERM[1] - 24, 68, 48)
-            R("#2a3a50", RUIN_TERM[0] - 28, RUIN_TERM[1] - 18, 56, 28)
-            self._text(rv, "PARTS & SERVICE", 20, "#ffffff", RUIN_TERM[0], RUIN_TERM[1] + 30, st, at)
+            if self.fin:
+                if not store.c7_fin_broken:
+                    bx0, by0, bw0, bh0 = d["barrier"]
+                    R("#6a5040", bx0, by0, bw0, bh0)
+                    R("#3a2a20", bx0 + 10, by0 + 10, bw0 - 20, bh0 - 20)
+                    self._text(rv, "RUBBLE", 20, "#d0b090", bx0 + 30, by0 + 90, st, at)
+                dx0, dy0, dw0, dh0 = d["door"]
+                R("#2a6a3a" if store.c7_fin_fuse else "#7a1a1a", dx0, dy0, dw0, dh0)
+                self._text(rv, "OPEN" if store.c7_fin_fuse else "NO POWER", 18, "#ffffff", dx0 + dw0 / 2, dy0 + 8, st, at)
+                R("#3a3a46", 1560, 60, 300, 240)
+                R("#1a1a22", 1580, 80, 260, 200)
+                cx0, cy0 = d["capsule"]
+                R("#5a5a66", cx0 - 50, cy0 - 40, 100, 160)
+                R("#2a1008", cx0 - 38, cy0 - 28, 76, 136)
+                R("#ff7a1a", cx0 - 22, cy0 - 6, 10, 10)
+                R("#ff7a1a", cx0 + 12, cy0 - 6, 10, 10)
+                if self.fuse_t > 0 and not store.c7_fin_fuse:
+                    fx0, fy0 = d["fuse"]
+                    R("#b45cff60", fx0 - 40, fy0 - 40, 80, 80)
+                    R("#ffffff", fx0 - 14, fy0 - 14, 28, 28)
+                    R("#b45cff", fx0 - 10, fy0 - 10, 20, 20)
+            else:
+                R("#1f6a2e", *RUIN_EXIT)
+                self._text(rv, "EXIT", 24, "#a8ffb8", RUIN_EXIT[0] + 30, RUIN_EXIT[1] + 85, st, at)
+                R("#8a96a8", RUIN_TERM[0] - 34, RUIN_TERM[1] - 24, 68, 48)
+                R("#2a3a50", RUIN_TERM[0] - 28, RUIN_TERM[1] - 18, 56, 28)
+                self._text(rv, "PARTS & SERVICE", 20, "#ffffff", RUIN_TERM[0], RUIN_TERM[1] + 30, st, at)
             ## notes
             for (lid, x, y) in d["lore"]:
                 done = lid in store.c7_read
@@ -744,14 +843,17 @@ init -4 python:
             self._text(rv, d["title"], 36, "#ffffff", 80, 66, st, at, center=False)
             bx = 560
             for col in ("orange", "yellow", "green", "purple", "blue"):
-                if col == "blue" and not store.c7_bonnie_found:
+                if (col == "blue" and not store.c7_bonnie_found) or self.fin:
                     continue
                 R("#ffffff", bx, 72, 28, 28)
                 R(RUIN_COLORS[col], bx + 3, 75, 22, 22)
                 self._text(rv, "x%d" % store.c7_bag[col], 30, "#ffffff", bx + 36, 68, st, at, center=False)
                 bx += 120
-            req = c7_room_left(self.room)
-            self._text(rv, ("Notes left to read: %d" % req) if req else "Everything here is read. Head on when you're ready.", 28, "#9fe8ff", 1300, 70, st, at, center=False)
+            req = 0 if self.fin else c7_room_left(self.room)
+            if self.fin:
+                self._text(rv, "Find Burntrap. Tear things open (V), see what is hidden (X).", 26, "#9fe8ff", 1000, 70, st, at, center=False)
+            else:
+                self._text(rv, ("Notes left to read: %d" % req) if req else "Everything here is read. Head on when you're ready.", 28, "#9fe8ff", 1300, 70, st, at, center=False)
             nr = len([1 for (lid, x, y) in d["lore"] if lid in store.c7_read])
             self._text(rv, "Lore here: %d of %d" % (nr, len(d["lore"])), 22, "#7fb0c0", 1300, 100, st, at, center=False)
             ## repair status
@@ -764,7 +866,12 @@ init -4 python:
                 self._text(rv, "%s: %s" % (RUIN_NAMES[k], s), 22, cc, 80, ys, st, at, center=False)
                 ys += 28
             ## Eclipse: companion and part hints
-            if store.c7_eclipse:
+            if store.c7_eclipse and self.fin:
+                ex, ey = self.px - 34 + 6 * math.sin(self.t * 3), self.py - 40
+                R("#ff9a2a", ex - 9, ey - 9, 9, 18)
+                R("#9a7aff", ex, ey - 9, 9, 18)
+                self._text(rv, "Eclipse: stay close. This place is not empty.", 26, "#ffd7a0", 960, 130, st, at)
+            elif store.c7_eclipse:
                 ex, ey = self.px - 34 + 6 * math.sin(self.t * 3), self.py - 40
                 R("#ff9a2a", ex - 9, ey - 9, 9, 18)
                 R("#9a7aff", ex, ey - 9, 9, 18)
@@ -799,6 +906,13 @@ init -4 python:
                 R("#000000b0", 760, 920, 250, 90)
                 R("#a89410" if (self.voice_cd <= 0) else "#303030", 764, 924, 242, 82)
                 self._text(rv, "VOICE (C)" if self.voice_cd <= 0 else ("VOICE %ds" % int(self.voice_cd + 1)), 34, "#ffffff", 885, 950, st, at)
+            if self.fin:
+                R("#000000b0", 480, 920, 250, 90)
+                R("#3a7a30", 484, 924, 242, 82)
+                self._text(rv, "CLAWS (V)", 34, "#ffffff", 605, 950, st, at)
+                R("#000000b0", 200, 920, 250, 90)
+                R("#6a3a9a", 204, 924, 242, 82)
+                self._text(rv, "X-RAY (X)", 34, "#ffffff", 325, 950, st, at)
             ## flashlight button
             R("#000000b0", 1320, 920, 250, 90)
             R("#30507a" if self.flash_cd <= 0 else "#303030", 1324, 924, 242, 82)

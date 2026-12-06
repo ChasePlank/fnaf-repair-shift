@@ -1015,7 +1015,9 @@ label c7_bonnie_sigh:
     rox "I can see it. I can actually see it."
     gfr "Thank you. All of you. You gave us our home back."
     "The four of them smile. Nobody says anything else. They don't need to."
-    ## The rest of the secret ending is not written yet.
+    gf "One more thing. You're free to travel between every location now, straight from the entrance. Go wherever you like."
+    pp "Think of it as a prize. See the work you did, and look around. There are secrets in every place."
+    cb "Take your time. Nobody is hunting you anymore."
     jump c7_finish
 
 
@@ -1028,11 +1030,51 @@ label c7_finish:
     $ persistent.endings.add("game_complete")
     $ _ending = c7_ending_kind()
     $ persistent.endings.add("ch7_" + _ending)
-    $ _note = "The rest of this ending is not written yet." if _ending == "secret" else "Burntrap is gone. The Pizzaplex is quiet."
+    $ _note = "Burntrap is gone. The Pizzaplex is quiet."
+    if _ending == "secret":
+        $ _note = "Everyone came home."
+        $ persistent.endings.add("ch7_explore")
     show text "{size=80}{b}THE END{/b}{/size}\n{size=40}[_ending!u] ENDING{/size}\n{size=32}[_note]{/size}" at truecenter
     with dissolve
-    pause
+    if _ending == "secret":
+        menu:
+            "Continue":
+                hide text
+                jump c7_explore
+    else:
+        pause
     hide text
+    call show_credits
+    return
+
+
+label c7_explore:
+    scene black
+    with dissolve
+    "I'm standing at the entrance, with five ways out in front of me. Everything is bright, whole and quiet."
+    menu c7_explore_menu:
+        "Where to?"
+        "Freddy Fazbear's Pizza (Chapter 1)":
+            "The old pizzeria is spotless. The stage is lit, the office door is open, and the tapes on the answering machine are still there. Nothing is waiting for me."
+            jump c7_explore_menu
+        "The New Location (Chapter 2)":
+            "The Toys and the Withered ones share a table. The music box plays on the shelf in the Prize Corner, and nobody needs to wind it."
+            jump c7_explore_menu
+        "Fazbear's Fright and the Nightmare (Chapters 3 and 4)":
+            "The attraction is quiet. The room from my nightmares is just a bedroom now. The closet is empty."
+            jump c7_explore_menu
+        "Sister Location (Chapter 5)":
+            "The elevator is working. The Circus Gallery is lit, and the stage is set. Somebody has left a cupcake on the counter."
+            jump c7_explore_menu
+        "Freddy Fazbear's Pizzeria (Chapter 6)":
+            "The little pizzeria is full of customers. The arcade is running. The trash gang is playing in the ball pit."
+            jump c7_explore_menu
+        "The Mega Pizzaplex (Chapter 7)":
+            "Daycare, Raceway, Bowl, Fazer Blast. Everything is open, and everything is bright."
+            jump c7_explore_menu
+        "That's enough for now":
+            pass
+    "I walk back to the entrance. The helpers wave, and the others wave with them. The doors slide shut behind me."
     call show_credits
     return
 

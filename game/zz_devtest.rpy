@@ -351,10 +351,10 @@ label devtest_ch7_room:
     python:
         guard_name = "Mike"
         reset_chapter_state(7)
-        cols = ["orange", "orange", "yellow", "yellow", "green", "green", "purple", "purple"]
+        cols = ["orange", "yellow", "green", "purple"] * 4
         c7_partmap = dict(zip(RUIN_PART_SLOTS, cols))
         c7_moon_lvl = 2
-        c7_unlocked = ["atrium", "raceway", "golf", "bowl", "kitchen"]
+        c7_unlocked = ["atrium", "raceway", "golf", "bowl", "kitchen", "rockstar", "catwalk", "salon", "fazer"]
         c7_eclipse = True
         c7_rep["freddy"] = 2
         c7_rep["chica"] = 2

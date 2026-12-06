@@ -8,15 +8,21 @@
 init python:
     ## notes that must be read to open the next room (the guided story)
     C7_REQ = {
-        "atrium":  ["quake", "hostile", "stage", "malf", "child"],
-        "raceway": ["rox1", "rox2"],
-        "golf":    ["claws", "miss"],
-        "bowl":    ["under"],
-        "kitchen": ["fire", "chica"],
-        "daycare": [],
+        "atrium":   ["quake", "hostile", "stage", "malf", "child"],
+        "rockstar": ["rr_dir", "rr_bonnie"],
+        "golf":     ["claws", "miss"],
+        "catwalk":  ["cat_route", "cat_slick"],
+        "kitchen":  ["fire", "chica"],
+        "salon":    ["salon1", "salon2"],
+        "raceway":  ["rox1", "rox2"],
+        "bowl":     ["under"],
+        "fazer":    ["fazer1", "fazer2"],
+        "daycare":  [],
     }
-    C7_TITLES = {"atrium": "The Atrium", "raceway": "Roxy Raceway", "golf": "Monty's Gator Golf", "bowl": "Bonnie Bowl",
-                 "kitchen": "Chica's Kitchen", "daycare": "Superstar Daycare", "sinkhole": "The Sinkhole"}
+    C7_CHAIN = ["atrium", "rockstar", "golf", "catwalk", "kitchen", "salon"]
+    C7_TITLES = {"atrium": "The Atrium", "rockstar": "Rockstar Row", "golf": "Monty's Gator Golf", "catwalk": "The Catwalks",
+                 "kitchen": "Chica's Bakery", "salon": "Glamrock Salon", "raceway": "Roxy Raceway", "bowl": "Bonnie Bowl",
+                 "fazer": "Fazer Blast", "daycare": "Superstar Daycare", "sinkhole": "The Sinkhole"}
     C7_PLAN = {
         0: [("ARMS", 1, 1.0, 60), ("LEGS", 1, 1.1, 55)],
         1: [("FACE", 2, 1.1, 52), ("FULL REPAIR", 3, 1.2, 48)],
@@ -41,17 +47,24 @@ init python:
             if r not in store.c7_unlocked:
                 store.c7_unlocked.append(r)
                 new.append(r)
-        if c7_room_left("atrium") == 0:
-            op("golf")
-        if c7_room_left("golf") == 0 and "golf" in store.c7_unlocked:
+        for i, r in enumerate(C7_CHAIN[:-1]):
+            if c7_room_left(r) == 0 and r in store.c7_unlocked:
+                op(C7_CHAIN[i + 1])
+        if c7_room_left("salon") == 0 and "salon" in store.c7_unlocked:
             op("raceway")
             op("bowl")
         if c7_room_left("raceway") == 0 and c7_room_left("bowl") == 0 and "raceway" in store.c7_unlocked and "bowl" in store.c7_unlocked:
-            op("kitchen")
+            op("fazer")
         return new
 
     def c7_room_left(room):
         return len([n for n in C7_REQ.get(room, []) if n not in store.c7_read])
+
+    def c7_lore_total():
+        return len([1 for r in RUIN_ROOMS.values() for l in r["lore"]]) + 1
+
+    def c7_lore_found():
+        return len(store.c7_read)
 
     def c7_bot_pick():
         ## dev only: choose the next room for the test bot
@@ -62,7 +75,7 @@ init python:
             return "sinkhole"
         if not store.c7_eclipse and store._c7_picks == 1:
             return "daycare"
-        order = ["atrium", "golf", "raceway", "bowl", "kitchen", "daycare"]
+        order = ["atrium", "rockstar", "golf", "catwalk", "kitchen", "salon", "raceway", "bowl", "fazer", "daycare"]
         for r in order:
             if r != "daycare" and (r not in store.c7_unlocked or c7_blocked(r)):
                 continue
@@ -79,7 +92,7 @@ init python:
         return all(store.c7_rep[k] >= 2 for k in ("freddy", "chica", "monty", "roxy"))
 
     def c7_sink_ready():
-        return c7_all_restored() and c7_room_left("kitchen") == 0
+        return c7_all_restored() and c7_room_left("fazer") == 0
 
     def c7_parts_left(room):
         n = 0
@@ -145,15 +158,16 @@ label chapter7_start:
     $ reset_chapter_state(7)
     $ quick_menu = True
     python:
-        cols = ["orange", "orange", "yellow", "yellow", "purple", "purple"]
+        cols = ["orange"] * 4 + ["yellow"] * 4 + ["purple"] * 4
         renpy.random.shuffle(cols)
-        ## both of Monty's parts are always in places you can reach before he can open the barricades
-        early = ["a1", "g1", "d1", "d2"]
+        ## all four of Monty's parts are always in places you can reach before the barricades open
+        early = list(RUIN_EARLY_SLOTS)
         renpy.random.shuffle(early)
-        late = [x for x in RUIN_PART_SLOTS if x not in early[:2]]
-        store.c7_partmap = dict(zip(late, cols))
-        store.c7_partmap[early[0]] = "green"
-        store.c7_partmap[early[1]] = "green"
+        greens = early[:4]
+        rest = [x for x in RUIN_PART_SLOTS if x not in greens]
+        store.c7_partmap = dict(zip(rest, cols))
+        for _g in greens:
+            store.c7_partmap[_g] = "green"
         store.c7_rep = {"freddy": 0, "chica": 0, "monty": 0, "roxy": 0, "bonnie": 0}
         store.c7_bag = {"orange": 0, "yellow": 0, "green": 0, "purple": 0, "blue": 0}
         store.c7_got, store.c7_read, store.c7_seen, store.c7_signs, store.c7_gens = set(), set(), set(), set(), set()
@@ -206,28 +220,25 @@ label c7_map:
             _hint = "Moon is hunting you. The daycare may hold the answer."
     if _hint:
         "[_hint]"
-    menu:
-        "Where to?"
-        "The Atrium":
-            $ c7_room = "atrium"
-            jump c7_go
-        "Monty's Gator Golf" if "golf" in c7_unlocked:
-            $ c7_room = "golf"
-            jump c7_go
-        "Roxy Raceway" if "raceway" in c7_unlocked:
-            $ c7_room = "raceway"
-            jump c7_go
-        "Bonnie Bowl" if "bowl" in c7_unlocked:
-            $ c7_room = "bowl"
-            jump c7_go
-        "Chica's Kitchen" if "kitchen" in c7_unlocked:
-            $ c7_room = "kitchen"
-            jump c7_go
-        "Superstar Daycare":
-            $ c7_room = "daycare"
-            jump c7_go
-        "The Sinkhole" if c7_sink_ready():
-            jump c7_sinkhole
+    python:
+        _items = [("Where to?", None)]
+        for _r in ("atrium", "rockstar", "golf", "catwalk", "kitchen", "salon", "raceway", "bowl", "fazer"):
+            if _r in c7_unlocked:
+                _lab = C7_TITLES[_r]
+                if c7_blocked(_r):
+                    _lab += " (barricaded)"
+                elif c7_room_left(_r):
+                    _lab += " (%d notes to read)" % c7_room_left(_r)
+                _items.append((_lab, _r))
+        _items.append((C7_TITLES["daycare"], "daycare"))
+        if c7_sink_ready():
+            _items.append(("The Sinkhole", "sinkhole"))
+        _lore = "Lore found: %d of %d." % (c7_lore_found(), c7_lore_total())
+    "[_lore]"
+    $ c7_room = renpy.display_menu(_items)
+    if c7_room == "sinkhole":
+        jump c7_sinkhole
+    jump c7_go
 
 
 label c7_go:
@@ -292,7 +303,7 @@ label c7_note:
         "That's everything I need from here. New places to look: [_tn]."
         if "raceway" in _new and c7_rep["monty"] < 2:
             "But Roxy Raceway and Bonnie Bowl are barricaded. Whatever tears through that, it has to be strong."
-    elif _room == "kitchen" and c7_room_left("kitchen") == 0 and not c7_all_restored():
+    elif _room == "fazer" and c7_room_left("fazer") == 0 and not c7_all_restored():
         "The trail ends in the sublevels. I'd better have everyone upstairs standing on their own feet before I go down."
     return
 
@@ -330,10 +341,38 @@ label c7_first_bowl:
     g "The bot's yellow light keeps blinking. I don't think they're guarding the floor."
     return
 
+label c7_first_rockstar:
+    scene black
+    with dissolve
+    "Rockstar Row. A long hall of green-room doors, each with a star on it. The carpet is soaked. A bass note rattles somewhere, off tempo."
+    "Glamrock Freddy walks the hall like he's looking for a cue."
+    return
+
+label c7_first_catwalk:
+    scene black
+    with dissolve
+    "The Catwalks. A steel walkway above the attractions. Pipes, cables, and a drop on both sides."
+    "Down below, something big pushes through the wreckage. Monty."
+    return
+
+label c7_first_salon:
+    scene black
+    with dissolve
+    "Glamrock Salon. Mirrors with bulbs around them, half of them blown out. A stage with a single chair on it."
+    "Roxy's voice hums from somewhere in the dark. A tune, slowed down."
+    return
+
+label c7_first_fazer:
+    scene black
+    with dissolve
+    "Fazer Blast. Black light, glow paint, foam walls. A laser tag arena, built like a maze."
+    "Something walks the aisles with a slow, heavy step. Freddy. His head is half gone."
+    return
+
 label c7_first_kitchen:
     scene black
     with dissolve
-    "Chica's Kitchen. Mould on the walls. Cheese on the floor. It smells like old grease and old pizza."
+    "Chica's Bakery. Mould on the walls. Cheese on the floor. It smells like old grease and old pizza."
     "Something is humming a little tune in here, off key."
     return
 
@@ -481,9 +520,9 @@ label c7_repair:
             c7_moon_lvl += 1
     play sound "audio/chime.wav"
     if c7_rep[_k] == 1:
-        "[_name] sits up, shattered. A body held together with plates and wire, slow and half-blind, but moving."
+        "[_name] lifts their head. Less broken than before: fewer plates missing, the wiring tucked away, the frame straighter. Still shattered, still slow and half-blind. But better."
     else:
-        "[_name] is whole again. The eyes are steady. They look at me and then at the door. They aren't hunting me anymore."
+        "[_name] is restored. The eyes are steady. They look at me, and then at the door. They aren't hunting me anymore."
     call c7_repair_line
     if c7_rep[_k] == 2:
         call c7_ability_line

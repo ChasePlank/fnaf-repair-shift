@@ -20,6 +20,28 @@ for name, d in R.items():
         for w in solid + ([ALC] if name != "bowl" and "alc" not in d else []):
             if hit(x, y, 30, w): err(name, n, "overlaps", w)
         if hit(x, y, 20, ns["RUIN_EXIT"]): err(name, n, "on exit")
+    # reachability: flood fill on a 20px grid with a 22px player radius
+    G = 20
+    seen = set(); st = [(ns["RUIN_EXIT"][0] // G + 3, ns["RUIN_EXIT"][1] // G + 3)] if False else []
+    start = None
+    for gx in range(2, 94):
+        for gy in range(2, 52):
+            if not any(hit(gx*G, gy*G, 22, w) for w in solid) and start is None and 100 < gx*G < 400 and 600 < gy*G < 1000:
+                start = (gx, gy)
+    if start is None:
+        err(name, "no free start tile")
+    else:
+        st = [start]; seen = {start}
+        while st:
+            cx, cy = st.pop()
+            for dx, dy in ((1,0),(-1,0),(0,1),(0,-1)):
+                n = (cx+dx, cy+dy)
+                if n in seen or not (1 <= n[0] < 95 and 1 <= n[1] < 54): continue
+                if any(hit(n[0]*G, n[1]*G, 22, w) for w in solid): continue
+                seen.add(n); st.append(n)
+        for n, x, y in pts:
+            if not any(abs(gx*G-x) <= 40 and abs(gy*G-y) <= 40 for gx, gy in seen):
+                err(name, n, "unreachable")
     for h in d["hides"]:
         for w in B[:0] + d["blocks"] + [SAFE, ALC]:
             if (h[0] < w[0]+w[2] and h[0]+h[2] > w[0] and h[1] < w[1]+w[3] and h[1]+h[3] > w[1]): err(name, "hide overlaps", h, w)

@@ -38,55 +38,93 @@ init -4 python:
         "monty":  [dict(pat=115, chase=232, rad=250, fov=55), dict(pat=70, chase=140, rad=180, fov=55)],
         "roxy":   [dict(pat=110, chase=225, rad=330, fov=0),  dict(pat=65, chase=140, rad=220, fov=0)],
     }
-    RUIN_ORDER = ["atrium", "raceway", "golf", "bowl", "kitchen"]     # the guided story. The daycare is open from the start.
-    RUIN_PART_SLOTS = ["a1", "r1", "g1", "b1", "b2", "k1", "d1", "d2"]
+    RUIN_ORDER = ["atrium", "rockstar", "golf", "catwalk", "kitchen", "salon", "raceway", "bowl", "fazer"]   # guided story. The daycare is open from the start.
+    RUIN_EARLY = ["atrium", "rockstar", "golf", "catwalk", "kitchen", "salon", "daycare"]    # rooms open before Monty's claws
     RUIN_ROOMS = {
         "atrium": dict(
-            title="The Atrium", floor="#20202a", wall="#3a3a4c",
+            title='The Atrium', floor='#20202a', wall='#3a3a4c',
             blocks=[(560, 400, 150, 150), (1000, 520, 180, 170), (1250, 400, 110, 110)],
             hides=[(70, 700, 70, 110), (700, 62, 120, 66), (1400, 880, 120, 70)],
-            lore=[("quake", 330, 230), ("hostile", 620, 250), ("stage", 1300, 250), ("malf", 980, 860), ("child", 1500, 700)],
-            parts=[("a1", 850, 470)], alc=("bl1", ),
-            foes=[("freddy", "A", 2, 1)]),
-        "raceway": dict(
-            title="Roxy Raceway", floor="#2a1e28", wall="#5a3a58",
-            blocks=[(520, 420, 260, 90), (1020, 420, 260, 90), (760, 600, 400, 80)],
-            hides=[(70, 250, 70, 110), (900, 940, 120, 70), (1400, 700, 70, 110)],
-            lore=[("rox1", 330, 240), ("rox2", 1480, 860)],
-            parts=[("r1", 940, 540)], alc=("bl2", ),
-            foes=[("roxy", "A", 2, 1), ("chica", "B", 0, -1)]),
+            lore=[('quake', 1290, 850), ('hostile', 1450, 740), ('stage', 1750, 920), ('malf', 610, 260), ('child', 1510, 190), ('gift', 540, 930), ('cds', 300, 210)],
+            parts=[('atrium_1', 750, 900)],
+            alc=('bl1', ),
+            foes=[('freddy', 'A', 2, 1)]),
+        "rockstar": dict(
+            title='Rockstar Row', floor='#241c2c', wall='#54406a',
+            blocks=[(480, 380, 100, 330), (760, 380, 100, 330), (1040, 380, 100, 330)],
+            hides=[(70, 250, 70, 110), (1250, 940, 120, 70), (900, 62, 120, 66)],
+            lore=[('rr_dir', 970, 700), ('rr_bonnie', 1460, 430), ('rr_chica', 1410, 140), ('rr_disc', 350, 720)],
+            parts=[('rockstar_1', 1550, 240)],
+            alc=('bl2', ),
+            foes=[('freddy', 'A', 1, 1), ('monty', 'B', 0, -1)]),
         "golf": dict(
-            title="Monty's Gator Golf", floor="#14281a", wall="#2f5a3a",
+            title="Monty's Gator Golf", floor='#14281a', wall='#2f5a3a',
             blocks=[(540, 380, 120, 120), (900, 560, 130, 130), (1260, 380, 120, 120)],
             hides=[(70, 760, 70, 110), (800, 62, 120, 66), (1300, 880, 120, 70)],
-            lore=[("claws", 330, 300), ("miss", 1450, 840)],
-            parts=[("g1", 960, 380)], alc=("bl3", ),
-            foes=[("monty", "A", 2, 1), ("roxy", "B", 0, -1)]),
-        "bowl": dict(
-            title="Bonnie Bowl", floor="#1a1d2e", wall="#3c4670",
-            blocks=[(560, 380, 100, 300), (800, 380, 100, 300), (1040, 380, 100, 300)],
-            hides=[(70, 250, 70, 110), (1250, 940, 120, 70), (1250, 62, 120, 66)],
-            lore=[("under", 330, 860)],
-            parts=[("b1", 1260, 540), ("b2", 300, 330)],
-            signs=[(420, 880), (1180, 880), (1480, 300)],
-            foes=[("freddy", "A", 2, 1), ("monty", "B", 0, -1)]),
+            lore=[('claws', 790, 540), ('miss', 720, 790), ('g_poster', 310, 860), ('g_comic', 410, 650), ('g_tragedy', 1120, 220)],
+            parts=[('golf_1', 180, 140), ('golf_2', 1100, 640)],
+            alc=('bl3', ),
+            foes=[('monty', 'A', 2, 1), ('roxy', 'B', 0, -1)]),
+        "catwalk": dict(
+            title='The Catwalks', floor='#1c2228', wall='#44505c',
+            blocks=[(480, 400, 380, 60), (1000, 400, 400, 60), (600, 640, 700, 60)],
+            hides=[(70, 250, 70, 110), (1100, 940, 120, 70), (1400, 200, 70, 110)],
+            lore=[('cat_route', 1210, 230), ('cat_slick', 830, 570), ('cat_comic', 990, 150), ('cat_sunpin', 390, 150)],
+            parts=[('catwalk_1', 1570, 380), ('catwalk_2', 620, 300)],
+            alc=('bl4', ),
+            foes=[('monty', 'A', 0, 1), ('chica', 'B', 2, -1)]),
         "kitchen": dict(
-            title="Chica's Kitchen", floor="#26261c", wall="#5a5a3a",
+            title="Chica's Bakery", floor='#26261c', wall='#5a5a3a',
             blocks=[(520, 360, 300, 90), (1000, 360, 300, 90), (640, 620, 500, 90)],
             hides=[(70, 700, 70, 110), (1300, 880, 120, 70), (900, 62, 120, 66)],
-            lore=[("fire", 300, 880), ("chica", 1500, 640)],
-            parts=[("k1", 900, 520)], alc=("bl4", ),
-            foes=[("chica", "A", 2, 1), ("freddy", "B", 0, -1)]),
+            lore=[('fire', 1210, 630), ('chica', 430, 640), ('k_cupcake', 1680, 870), ('k_foxy', 390, 190), ('k_lunch', 160, 920), ('k_voice', 1120, 230)],
+            parts=[('kitchen_1', 670, 880)],
+            alc=('bl5', ),
+            foes=[('chica', 'A', 2, 1), ('freddy', 'B', 0, -1)]),
+        "salon": dict(
+            title='Glamrock Salon', floor='#2a1c26', wall='#6a4a60',
+            blocks=[(500, 380, 140, 140), (900, 380, 140, 140), (1240, 380, 140, 140), (700, 560, 140, 140)],
+            hides=[(70, 250, 70, 110), (1250, 940, 120, 70), (1000, 62, 120, 66)],
+            lore=[('salon1', 170, 900), ('salon2', 1080, 610), ('salon_plush', 460, 890), ('salon_sewer', 480, 630)],
+            parts=[('salon_1', 1750, 840)],
+            alc=('bl6', ),
+            foes=[('roxy', 'A', 2, 1), ('freddy', 'B', 0, -1)]),
+        "raceway": dict(
+            title='Roxy Raceway', floor='#2a1e28', wall='#5a3a58',
+            blocks=[(520, 420, 260, 90), (1020, 420, 260, 90), (760, 600, 400, 80)],
+            hides=[(70, 250, 70, 110), (900, 940, 120, 70), (1400, 700, 70, 110)],
+            lore=[('rox1', 640, 630), ('rox2', 1370, 910), ('rox_head', 260, 270), ('rox_gregory', 410, 180), ('rox_moon', 1450, 460), ('rox_baby', 890, 800)],
+            parts=[('raceway_1', 580, 220), ('raceway_2', 1710, 920)],
+            alc=('bl7', ),
+            foes=[('roxy', 'A', 2, 1), ('chica', 'B', 0, -1)]),
+        "bowl": dict(
+            title='Bonnie Bowl', floor='#1a1d2e', wall='#3c4670',
+            blocks=[(560, 380, 100, 300), (800, 380, 100, 300), (1040, 380, 100, 300)],
+            hides=[(70, 250, 70, 110), (1250, 940, 120, 70), (1250, 62, 120, 66)],
+            lore=[('under', 1280, 450), ('bowl_bots', 290, 190), ('bowl_ticket', 490, 710), ('bowl_gold', 980, 800), ('bowl_mask', 180, 740)],
+            parts=[('bowl_1', 480, 230), ('bowl_2', 1530, 610)],
+            signs=[(420, 880), (1180, 880), (1480, 300)],
+            foes=[('freddy', 'A', 2, 1), ('monty', 'B', 0, -1)]),
+        "fazer": dict(
+            title='Fazer Blast', floor='#101c2a', wall='#2a5a7a',
+            blocks=[(500, 400, 60, 280), (760, 400, 60, 280), (1020, 400, 60, 280), (1280, 400, 60, 280)],
+            hides=[(70, 250, 70, 110), (1250, 940, 120, 70), (900, 62, 120, 66)],
+            lore=[('fazer1', 250, 300), ('fazer2', 210, 770), ('fazer_lunch', 1110, 880), ('fazer_comic', 1520, 240), ('fazer_plush', 1460, 790)],
+            parts=[('fazer_1', 1370, 160), ('fazer_2', 910, 320)],
+            alc=('bl8', ),
+            foes=[('freddy', 'A', 0, 1), ('chica', 'B', 2, -1)]),
         "daycare": dict(
             title="Superstar Daycare", floor="#2a1a3a", wall="#6a4a8a",
             blocks=[(780, 430, 360, 220), (500, 400, 100, 100), (1320, 560, 100, 100)],
             hides=[(70, 700, 70, 110), (1100, 940, 120, 70), (500, 62, 120, 66)],
-            lore=[("sun", 330, 250), ("plush", 1480, 880)],
-            parts=[("d1", 300, 880), ("d2", 1500, 620)],
+            lore=[("sun", 330, 250), ("plush", 1250, 800), ("d_sunplush", 700, 860), ("d_pinata", 1400, 300)],
+            parts=[("daycare_1", 300, 880), ("daycare_2", 1500, 620)],
             gens=[(300, 320), (1500, 860)],
             foes=[]),
     }
     RUIN_BODY = ("body", 1730, 500)   # Bonnie's lore piece, in the Bowl pocket
+    RUIN_PART_SLOTS = [p[0] for _r in RUIN_ROOMS.values() for p in _r["parts"]]
+    RUIN_EARLY_SLOTS = [p[0] for _n in RUIN_EARLY for p in RUIN_ROOMS[_n]["parts"]]
     ## ---- END DATA
 
     def ruin_ring(name, start, step):
@@ -105,8 +143,8 @@ init -4 python:
         return store.c7_partmap[slot]
 
     def ruin_need(key):
-        ## parts needed for the next repair. Bonnie takes 2 per repair, everyone else 1.
-        return 2 if key == "bonnie" else 1
+        ## parts needed for the next repair. Bonnie takes 4 per repair, everyone else 2.
+        return 4 if key == "bonnie" else 2
 
     def ruin_can_repair(key):
         col = [c for c, o in RUIN_OWNER.items() if o == key][0]
@@ -675,12 +713,16 @@ init -4 python:
                 shat = f["form"] == 1
                 R(col, f["x"] - 22, f["y"] - 22, 44, 44)
                 R("#000000", f["x"] - 22, f["y"] - 22, 44, 6)
-                if shat:
-                    R("#000000", f["x"] - 4, f["y"] - 22, 6, 30)
-                    R("#000000", f["x"] + 8, f["y"] + 6, 14, 5)
+                if f["key"] != "moon":
+                    ## ruined is the most broken (many cracks). Shattered is less broken (one crack).
+                    R("#000000", f["x"] - 4, f["y"] - 22, 5, 30)
+                    if not shat:
+                        R("#000000", f["x"] + 8, f["y"] + 6, 14, 5)
+                        R("#000000", f["x"] - 20, f["y"] + 4, 12, 5)
+                        R("#000000", f["x"] + 12, f["y"] - 18, 5, 18)
                 R("#ffffff", f["x"] - 12, f["y"] - 8, 8, 8)
                 R("#ffffff", f["x"] + 4, f["y"] - 8, 8, 8)
-                self._text(rv, RUIN_NAMES[f["key"]] + (" (shattered)" if shat else ""), 20, "#ffffff", f["x"], f["y"] + 26, st, at)
+                self._text(rv, RUIN_NAMES[f["key"]] + (" (shattered)" if shat else (" (ruined)" if f["key"] != "moon" else "")), 20, "#ffffff", f["x"], f["y"] + 26, st, at)
                 if f["state"] == "down":
                     self._text(rv, "MOON: DOWN. Get close with the wrench.", 24, "#ffe680", f["x"], f["y"] - 60, st, at)
                 elif f.get("stun", 0) > 0:
@@ -700,16 +742,18 @@ init -4 python:
             ## HUD
             R("#000000a0", 60, 60, self.W - 120, 56)
             self._text(rv, d["title"], 36, "#ffffff", 80, 66, st, at, center=False)
-            bx = 640
+            bx = 560
             for col in ("orange", "yellow", "green", "purple", "blue"):
                 if col == "blue" and not store.c7_bonnie_found:
                     continue
                 R("#ffffff", bx, 72, 28, 28)
                 R(RUIN_COLORS[col], bx + 3, 75, 22, 22)
                 self._text(rv, "x%d" % store.c7_bag[col], 30, "#ffffff", bx + 36, 68, st, at, center=False)
-                bx += 130
+                bx += 120
             req = c7_room_left(self.room)
             self._text(rv, ("Notes left to read: %d" % req) if req else "Everything here is read. Head on when you're ready.", 28, "#9fe8ff", 1300, 70, st, at, center=False)
+            nr = len([1 for (lid, x, y) in d["lore"] if lid in store.c7_read])
+            self._text(rv, "Lore here: %d of %d" % (nr, len(d["lore"])), 22, "#7fb0c0", 1300, 100, st, at, center=False)
             ## repair status
             ys = 130
             for k in ("freddy", "chica", "monty", "roxy", "bonnie"):
@@ -817,7 +861,7 @@ screen ruin_howto():
         text "{b}Move{/b} with WASD or the arrow keys, or press and hold anywhere on the floor. {b}Hide{/b} in purple lockers with E or the HIDE button. Enemies can't see you in a locker, but they can't be near you when you hide." size 30 color "#dddddd"
         text "{b}Freddy, Chica and Monty{/b} look at you with a vision cone. {b}Roxy is blind{/b}: she hears you. Stand still or hide and she loses you." size 30 color "#dddddd"
         text "{b}Parts{/b} are color-coded: {color=#ff8a1a}orange{/color} is Freddy, {color=#ffe21a}yellow{/color} is Chica, {color=#3fd04a}green{/color} is Monty, {color=#b45cff}purple{/color} is Roxy. They show up in random places, and from far away they only glint. The blue room in the corner is a safe room. No enemy can follow you in." size 30 color "#dddddd"
-        text "{b}Two repairs each.{/b} The first makes them {b}shattered{/b}: slower and half-blind. The second restores them, and they stop hunting you. Repairs are skill checks. Fail and you die, so save first." size 30 color "#dddddd"
+        text "{b}Two repairs each, and they take a lot of parts.{/b} Ruined is the worst shape they are in. The first repair brings them up to a {b}shattered{/b} form: less broken, but still slow and half-blind. The second restores them, and they stop hunting you. Repairs are skill checks. Fail and you die, so save first." size 30 color "#dddddd"
         text "{b}Notes{/b} (blue i) tell you what happened here. Read them to move on to the next place." size 30 color "#dddddd"
         null height 16
         textbutton "Got it" action Return() xalign 0.5 text_size 46

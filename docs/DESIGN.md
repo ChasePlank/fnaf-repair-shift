@@ -103,10 +103,12 @@ Base game: horror, jump scares, dark themes. No 18+ content in the base game.
 ## Chapter 7: The Ruin (Security Breach: Ruin)
 Top-down stealth (`game/ruin.rpy`, story in `game/chapter7.rpy`). All art is drawn from shapes.
 - Glamrock Freddy, Chica, Monty and Roxy are hostile. Freddy, Chica and Monty see (cones), Roxy is blind and hears.
-- Eight color-coded parts (orange Freddy, yellow Chica, green Monty, purple Roxy, two each) are placed at random. Monty's two always land in rooms reachable before the barricades open. Four blue parts (Bonnie, 2 per repair) appear in hidden panels after the Bonnie body note is read.
-- Repairs are skill checks at the Parts and Service terminal in each safe room. The terminal is offline until the "stage" memo is read. 0 to 1 is shattered (slower, smaller range). 1 to 2 is restored (no longer an enemy) and unlocks a buff, which the game does not announce beforehand: Freddy chest (10 s invincibility), Chica voice (stun), Monty claws (open the Raceway and Bowl barricades), Roxy x-ray (parts show from anywhere).
-- Story order: Atrium, Golf, then Raceway and Bowl (need Monty's claws), then Kitchen, then the Sinkhole (all four restored). The Daycare is open from the start.
+- Sixteen color-coded parts (orange Freddy, yellow Chica, green Monty, purple Roxy, four each) are placed at random across ten rooms. Monty's four always land in rooms reachable before the barricades open. Eight blue parts (Bonnie, 4 per repair) appear in hidden alcoves after the Bonnie body note is read.
+- Forms: ruined is the most broken and is where everyone starts. The first repair (2 parts, 4 for Bonnie) brings them to shattered, which is less broken but still an enemy (slower, smaller range). The second repair restores them: no longer an enemy, and a buff unlocks that the game does not announce beforehand: Freddy chest (10 s invincibility), Chica voice (stun), Monty claws (open the Raceway and Bowl barricades), Roxy x-ray (parts show from anywhere).
+- Repairs are skill checks at the Parts and Service terminal in each safe room. The terminal is offline until the "stage" memo is read. A short stock shows "Insufficient parts, X part(s) needed".
+- Story order: Atrium, Rockstar Row, Monty's Gator Golf, Catwalks, Chica's Bakery, Glamrock Salon, then Roxy Raceway and Bonnie Bowl (need Monty's claws), then Fazer Blast, then the Sinkhole (all four restored). The Superstar Daycare is open from the start.
+- About 50 lore notes (`game/c7_lore.rpy` and `chapter7.rpy`). Each room has required notes that gate the story and optional ones. The HUD and map show lore found.
 - Moon: every repair makes him hunt the player (faster and sharper). The flashlight stuns him briefly. The real fix is the Daycare: turn on both generators, then use the wrench to reboot him into Eclipse. Eclipse shows part hints and forgives one mistake per repair.
 - Lore is from the canon games. The Bonnie note is prefixed "(this is only a theory)".
 - The Sinkhole currently ends at "To be continued": the final fight is not written.
-- Tests: `tools/check_ruin_data.py` checks room data; `devtest_ch7_bot` plays the whole chapter.
+- Tests: `tools/check_ruin_data.py` checks room data and reachability; `devtest_ch7_bot` plays the whole chapter.

@@ -310,3 +310,19 @@ label devtest_flappy:
 label devtest_duck:
     $ _r = renpy.call_screen("duck_dive")
     return
+
+
+label devtest_ch6_finale:
+    pause 0.3
+    call _c6_setup
+    python:
+        reset_chapter_state(6)
+        coins = 0
+        c6_day = 9
+        c6_lv = dict((cat, len(ladder)) for cat, ladder, _l in C6_CATS)
+        c6 = {"moltenfreddy": "fixed", "scrapbaby": "passed", "lefty": "fixed"}
+        guard_name = "Mike"
+        open("/tmp/devlog.txt", "a").write("ready=%s\n" % c6_ready())
+    call ch6_finale
+    $ open("/tmp/devlog.txt", "a").write("finale done unlocked=%s\n" % persistent.chapter_unlocked)
+    return

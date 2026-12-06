@@ -82,7 +82,7 @@ The character who sends the player to the next chapter talks to them about it fi
 - Hand-off: Circus Baby tells you about a new pizzeria and sends you up the elevator. When you arrive, her voice is gone. Unlocks Chapter 6.
 
 ### Chapter 6 — Freddy Fazbear's Pizzeria (FNAF 6) — BUILT (except the final battle)
-- 5 days and 5 nights. Two more days than animatronics, so the player can build up coins. Coins buy parts.
+- No fixed number of days. The chapter ends once all three salvages are fixed or passed and every shop item is bought. Nights past 5 keep Night 5 difficulty.
 - **Day:** a two-tab shop (INCOME and REPAIR). Buy any mix until broke, then press CONTINUE (bottom right) to start the night. Income items show the passive income now and after buying. Ladders: Stage (Small/Medium/Large, holds 1/2/4 animatronic slots), Ball Pit, Decorations (basic/colorful), Arcade (12 tiers, each adds a machine and income), Animatronic gang (Trash Gang, Nedd Bear, Frog, Lefty, Molten Freddy and Scrap Baby, Rockstar Freddy/Chica/Bonnie/Foxy; gated by stage level). Passive income is paid after each night. Work (once a day, two non-lethal checks) boosts early money. REPAIR tab: failed salvages (4 checks: arms, legs, face, full; failing is death, load a save), standard or premium parts (x1.5, zones +12), and Retry Salvage for coins.
 - **Arcade** (max 100 coins a day): Flappy Parrot (arcade tier 1, 1 coin per point), Afton Run (tier 2, the dino game: Purple Guy runs, ghost kids are the cacti, the Puppet flies where the birds were, duck under the low ones, 1 coin per 100 points), Fishing (tier 3, dive for fish, dodge urchins, 1 coin per fish), Duck Dive (tier 4, pool of 18 fake ducks, pick 3, the number on the bottom is the coins). A new minigame is planned for each later upgrade. All art is placeholder shapes in `game/arcade.rpy`.
 - **Night:** real time, 5 minutes, Retry Night on death. Desk, left vent, right vent, front hall. Motion detector (amber/red). Light, shock/shutter and audio lure. Sounds are panned left or right.
@@ -90,8 +90,9 @@ The character who sends the player to the next chapter talks to them about it fi
   - **Lefty:** hold shock at the front. **Scrap Baby:** audio lure when she's at the grate. **Molten Freddy:** hold the shutter, and never use the lure near him.
   - Night 1 is Scraptrap only. After that, every animatronic whose salvage failed shows up every night. Fixed or passed ones don't.
 - **Salvage:** 6 AM after Nights 1, 2 and 3 (Molten Freddy, Scrap Baby, Lefty). Shock the glowing eyes in time. 3 strikes fails it. Not death. You can't abandon one.
-- **End:** Scraptrap says hello again, he is not beaten, and the chapter ends "to be continued". It is not the last chapter. The ending is still to be decided.
-- **Planned, not built: final battle.** Helpers come only from Golden Freddy (Chapter 1), the Puppet (Chapter 2) and Circus Baby (Chapter 5). Nothing from Chapters 3 or 4. A good ending in that chapter makes its helper stronger. The data hook is `helper_strength()` in `chapter6.rpy`.
+- **End (finale, built):** When ready, pressing Continue starts the finale instead of a night. Scraptrap remembers the guard and threatens him. Molten Freddy, Scrap Baby, Lefty, the trash gang and the rockstar band stand behind the guard. Scraptrap panics and flees through the front door. A cutscene chase ends in the empty lot. Scrap Baby says maybe the Pizzaplex. Unlocks Chapter 7.
+- **Chapter 7 (stub):** Freddy Fazbear's Mega Pizzaplex (Security Breach), the final chapter. The helper hook below is for it.
+- **Planned for Chapter 7:** Helpers come only from Golden Freddy (Chapter 1), the Puppet (Chapter 2) and Circus Baby (Chapter 5). Nothing from Chapters 3 or 4. A good ending in that chapter makes its helper stronger. The data hook is `helper_strength()` in `chapter6.rpy`.
 
 ## Fan-made characters
 The user plans to mix canon and fan-made animatronics. See the header of `game/characters.rpy` for how to add one.

@@ -1,6 +1,7 @@
 ## =============================================================================
 ## CHAPTER 6 — Freddy Fazbear's Pizzeria (FNAF 6)
-## Five days and five nights. There are two more days than animatronics to fix,
+## No fixed number of days. Fix all three salvages and buy every upgrade, then the finale.
+## (old note: there were two more days than animatronics to fix,
 ## so you can build up money. Coins buy parts.
 ##
 ## DAY    One action: Work (earn coins) or Repair a failed salvage (4 skill checks,
@@ -130,6 +131,12 @@ init python:
             renpy.notify("Bought. Income per night: %d" % c6_inc_total())
             renpy.play("audio/chime.wav", channel="sound")
 
+    def c6_ready():
+        ## the finale: every salvage dealt with and every shop item bought
+        if not all(c6_done(k) for k in SALV_ORDER):
+            return False
+        return all(store.c6_lv[cat] >= len(ladder) for cat, ladder, _l in C6_CATS)
+
     def c6_active():
         return ["scraptrap"] + [k for k in SALV_ORDER if store.c6[k] == "failed"]
 
@@ -185,16 +192,20 @@ label c6_day_hub:
     if c6_day == 1:
         "Day 1. Nothing's broken yet. Nothing has been salvaged yet."
         "Work first. Every coin counts, and then there's the shop."
-    elif c6_day == 5:
-        "Day 5. The last day."
     else:
         "Day [c6_day]."
+    if c6_ready():
+        "Everything is repaired. Everything is bought. There's only one thing left in this building."
 label c6_shop:
     scene bg pz_day
+    if c6_ready():
+        $ renpy.notify("Everything is done. Press Continue.")
     $ _a = renpy.call_screen("pz_shop")
     if config.developer and getattr(store, "_salv_len", None):
         $ open("/tmp/devlog.txt", "a").write("ch6 day=%s coins=%s inc=%s act=%s\n" % (c6_day, coins, c6_inc_total(), _a))
     if _a == "go":
+        if c6_ready():
+            jump ch6_finale
         jump c6_night_play
     elif _a == "help":
         call screen pz_intro
@@ -405,8 +416,8 @@ label c6_night_play:
     $ renpy.notify("Good moment to save your game.")
     if night == 1:
         "Night 1. Only the building. Only me."
-    elif night == 5:
-        "The last night. Something big is walking in the front hall."
+    elif night >= 5:
+        "Something big is walking in the front hall."
     menu:
         "Start Night [night]":
             pass
@@ -437,8 +448,6 @@ label c6_night_play:
         call c6_after_night1
     if night <= 3:
         call c6_salvage(SALV_ORDER[night - 1])
-    if night >= 5:
-        jump ch6_end
     $ _pay = c6_inc_total()
     if _pay > 0:
         $ coins += _pay
@@ -477,34 +486,71 @@ label ch6_death:
 
 
 ## ------------------------------------------------------------------- END
-label ch6_end:
-    $ _kept = len([k for k in SALV_ORDER if c6[k] in ("fixed", "passed")])
+label ch6_finale:
+    stop music fadeout 1.0
+    $ quick_menu = True
+    scene black
+    with dissolve
+    "The shelves are full. The stage is lit. The gang is loud in the back room, and the band is tuning up."
+    "Nothing is broken. For the first time since I took this job, nothing is broken."
+    "Then the scrapes start again. Slow. From the front door, down the hall, toward my desk."
     scene bg pz_front
     with slowfade
-    "Five nights. The building is quiet."
-    "I walk to the front hall for the last time. The scrapes on the floor lead out the door."
     show scraptrap broken at sprite_pos(0.5):
-        alpha 0.9
+        alpha 0.95
     with dissolve
     sct "...Hello again."
-    "He's smiling. Or the jaw is hanging open."
-    "I don't have a crowbar. I don't have anything."
+    sct "I remember you. The crowbar. The knees."
+    sct "You're lucky you survived last time. I won't make the same mistake twice."
+    "He straightens up. The jaw clicks open. He takes a step."
+    "Behind me, something heavy shifts on the floor."
+    "Then another sound. A servo. A hiss of vents. Footsteps, one pair, then more."
+    show moltenfreddy fixed at sprite_pos(0.12)
+    with dissolve
+    show scrapbaby fixed at sprite_pos(0.3)
+    with dissolve
+    show lefty fixed at sprite_pos(0.88)
+    with dissolve
+    "Molten Freddy. Scrap Baby. Lefty. Everyone I put back together."
+    "And behind them, in the doorway to the main room, the whole trash gang. And the rockstar band, instruments still in hand."
+    "They're not looking at me. They're looking at him. They stand at my back, shoulder to shoulder."
+    sct "..."
+    sct "No. No, no. That's not..."
+    "He takes a step back. The jaw closes. His good arm twitches."
     sct "Not tonight."
     hide scraptrap
+    with vpunch
+    "He turns and goes for the front door. Faster than he has any right to be."
+    scene bg pz_front
+    with hpunch
+    "I run after him. Down the hall, past the stage, through the dark dining room."
+    scene bg exterior
     with dissolve
-    "He's gone. The floor is quiet."
-    "I know he'll be back. I just don't know when."
+    "The front door is swinging. The parking lot is empty. Cold air. Gravel."
+    "Footprints end at the road. No taillights. No sound."
+    "I stand there, breathing hard. He's gone."
+    g "Where did he go?"
+    scene bg pz_front
+    with dissolve
+    show scrapbaby fixed at sprite_pos(0.5)
+    with dissolve
+    sb "...Maybe the Pizzaplex."
+    sb "It's the biggest place in town. Lots of rooms. Lots of places to hide."
+    "I look at them. Molten Freddy. Lefty. The gang. The band."
+    g "Thank you. All of you."
+    "Nobody says anything. Lefty tips his head toward the door."
     $ persistent.endings.add("ch6_survived")
-    if _kept == 3:
-        $ persistent.endings.add("ch6_all")
+    $ persistent.endings.add("ch6_all")
+    $ persistent.endings.add("ch6_confronted")
+    $ persistent.chapter_unlocked = max(persistent.chapter_unlocked, 7)
     scene black
     with slowfade
     play sound "audio/chime.wav"
-    show text "{size=80}{b}CHAPTER 6 COMPLETE{/b}{/size}\n{size=40}Salvages dealt with: [_kept] of 3 · Repaired: [persistent.ch6_fixed]{/size}" at truecenter
+    show text "{size=80}{b}CHAPTER 6 COMPLETE{/b}{/size}\n{size=40}Repaired: [persistent.ch6_fixed]{/size}" at truecenter
     with dissolve
     pause 3.0
     hide text
-    show text "{size=60}{b}TO BE CONTINUED{/b}{/size}" at truecenter
+    show text "{size=60}{b}NEXT: THE PIZZAPLEX{/b}{/size}" at truecenter
     with dissolve
     pause
     return

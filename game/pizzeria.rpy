@@ -44,7 +44,7 @@ init -5 python:
         def __init__(self, night=1, active=None, **kw):
             super(PizzeriaNight, self).__init__(**kw)
             self.night = night
-            self.lv = PZ_LEVEL[night]
+            self.lv = PZ_LEVEL[min(night, 5)]
             self.active = set(active or [])
             self.slack = 1.0
             if persistent.assist_mode:

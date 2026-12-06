@@ -57,7 +57,7 @@ init python:
     ## (key, ladder, label)
     C6_CATS = [("stage", C6_STAGE, "Stage"), ("ball", C6_BALL, "Ball Pit"), ("deco", C6_DECO, "Decorations"),
                ("arcade", C6_ARC, "Arcade"), ("gang", C6_GANG, "Animatronics")]
-    C6_ARC_CAP = 60          # most coins the arcade pays per day
+    C6_ARC_CAP = 100         # most coins the arcade pays per day
     C6_LEFTY_BONUS = 20      # extra income once Lefty is salvaged
     C6_DUO_BONUS = 15        # extra income per salvaged member (Molten Freddy, Scrap Baby)
 
@@ -218,7 +218,8 @@ label c6_arcade:
         _al = c6_lv.get("arcade", 0)
         _items = [("Flappy Parrot (1 coin per point)", "flap")]
         _items.append(("Afton Run (1 coin per 100 points)", "dino") if _al >= 2 else ("Afton Run (locked: Arcade upgrade 1)", "locked"))
-        _items.append(("Duck Dive (1 coin per fish)", "duck") if _al >= 3 else ("Duck Dive (locked: Arcade upgrade 2)", "locked"))
+        _items.append(("Fishing (1 coin per fish)", "fish") if _al >= 3 else ("Fishing (locked: Arcade upgrade 2)", "locked"))
+        _items.append(("Duck Dive (pick 3 ducks, the number is your coins)", "duck") if _al >= 4 else ("Duck Dive (locked: Arcade upgrade 3)", "locked"))
         _items.append(("Leave the arcade", "back"))
         _g = renpy.display_menu(_items)
     if _g == "back":
@@ -231,7 +232,10 @@ label c6_arcade:
         $ _sc = renpy.call_screen("flappy_game")
         $ _won = int(_sc)
     elif _g == "duck":
-        $ _sc = renpy.call_screen("duckdive_game")
+        $ _sc = renpy.call_screen("duck_dive")
+        $ _won = int(_sc)
+    elif _g == "fish":
+        $ _sc = renpy.call_screen("fishing_game")
         $ _won = int(_sc)
     else:
         $ _sc = renpy.call_screen("dino_game")

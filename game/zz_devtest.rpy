@@ -300,6 +300,13 @@ label devtest_flappy:
     $ open("/tmp/devlog.txt", "a").write("flappy %s\n" % _r)
     $ _r = renpy.call_screen("dino_game")
     $ open("/tmp/devlog.txt", "a").write("dino %s\n" % _r)
-    $ _r = renpy.call_screen("duckdive_game")
+    $ _r = renpy.call_screen("fishing_game")
+    $ open("/tmp/devlog.txt", "a").write("fishing %s\n" % _r)
+    $ _r = renpy.call_screen("duck_dive")
     $ open("/tmp/devlog.txt", "a").write("duck %s\n" % _r)
+    return
+
+
+label devtest_duck:
+    $ _r = renpy.call_screen("duck_dive")
     return

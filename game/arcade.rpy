@@ -1,5 +1,5 @@
 ## =============================================================================
-## Chapter 6 arcade: three small games for fun. Each point in Flappy is 1 coin.
+## Chapter 6 arcade: four small games for fun. Each point in Flappy is 1 coin.
 ## Every 100 points in Dino is 1 coin. The arcade pays at most C6_ARC_CAP a day.
 ## All art here is drawn from plain shapes, so it can be restyled later.
 ## Flappy Parrot: the bird is Rockstar Foxy's bird, and the obstacles are decorations.
@@ -278,14 +278,14 @@ init -4 python:
             renpy.redraw(self, 0)
             return rv
 
-    class DuckDiveGame(_ArcadeBase):
-        ## DUCK DIVE: hold to dive, let go to bob back up. Collect fish, dodge urchins.
+    class FishingGame(_ArcadeBase):
+        ## FISHING: hold to dive, let go to bob back up. Collect fish, dodge urchins.
         BX = 500
         TOP, BOTTOM = 330, 930
         SPEED = 430.0
 
         def __init__(self, **kw):
-            super(DuckDiveGame, self).__init__(**kw)
+            super(FishingGame, self).__init__(**kw)
             self.y = 330.0
             self.vy = 0.0
             self.items = []
@@ -353,7 +353,7 @@ init -4 python:
             self._rect(rv, "#000000", self.BX + 62, self.y + 8, 6, 6, st, at)
             self._text(rv, "FISH: %d" % self.score, 70, "#ffffff", self.W / 2, 40, st, at)
             if self.t < 3.0:
-                self._text(rv, "DUCK DIVE: hold to dive, let go to float up. Eat the fish, dodge the urchins.", 38, "#ffffff", self.W / 2, 160, st, at)
+                self._text(rv, "FISHING: hold to dive, let go to float up. Eat the fish, dodge the urchins.", 38, "#ffffff", self.W / 2, 160, st, at)
             if self.over:
                 self._text(rv, "GAME OVER", 120, "#ff4060", self.W / 2, 400, st, at)
                 self._text(rv, "%d coins. Click to leave." % self.score, 44, "#ffffff", self.W / 2, 560, st, at)
@@ -385,11 +385,52 @@ screen dino_game():
     add DinoGame()
 
 
-screen duckdive_game():
+screen fishing_game():
     modal True
     zorder 200
     key "game_menu" action NullAction()
     key "skip" action NullAction()
     key "toggle_skip" action NullAction()
     key "dismiss" action NullAction()
-    add DuckDiveGame()
+    add FishingGame()
+
+
+## DUCK DIVE: a pool of fake ducks. Pick 3. The number on the bottom is your coins.
+screen duck_dive():
+    modal True
+    zorder 200
+    key "game_menu" action NullAction()
+    key "skip" action NullAction()
+    key "toggle_skip" action NullAction()
+    key "dismiss" action NullAction()
+    default nums = [renpy.random.choice([0, 0, 1, 1, 2, 3, 5, 5, 8, 10, 15, 25]) for _i in range(18)]
+    default picked = []
+    $ total = sum([nums[_i] for _i in picked])
+    add Solid("#2a8fd0")
+    add Solid("#1b6ea8") ypos 300
+    text "DUCK DIVE" size 80 bold True color "#ffffff" outlines [(3, "#000", 0, 0)] xalign 0.5 ypos 30
+    if len(picked) < 3:
+        text "Pick a duck. Turn it over to see the number on the bottom. Picks left: [3 - len(picked)]" size 38 color "#ffffff" outlines [(2, "#000", 0, 0)] xalign 0.5 ypos 140
+    else:
+        text "That's [total] coins." size 56 color "#ffe860" outlines [(2, "#000", 0, 0)] xalign 0.5 ypos 140
+    grid 6 3:
+        xalign 0.5 ypos 260
+        spacing 30
+        for _i in range(18):
+            $ _out = _i in picked
+            button:
+                xsize 260
+                ysize 220
+                background None
+                sensitive (not _out and len(picked) < 3)
+                action SetScreenVariable("picked", picked + [_i])
+                add Solid("#ffd820" if not _out else "#e0b800") xysize (150, 90) xalign 0.5 ypos 70
+                add Solid("#ffd820" if not _out else "#e0b800") xysize (64, 64) xpos 150 ypos 30
+                add Solid("#ff8a1a") xysize (36, 18) xpos 214 ypos 56
+                add Solid("#000000") xysize (10, 10) xpos 184 ypos 48
+                if _out:
+                    text "[nums[_i]]" size 64 bold True color "#c01030" outlines [(3, "#fff", 0, 0)] xalign 0.5 ypos 130
+    if len(picked) >= 3:
+        textbutton "LEAVE" action Return(total) xalign 0.5 ypos 940 text_size 60 text_bold True text_color "#ffffff" text_hover_color "#ffe860"
+    if config.developer and getattr(store, "_autohit", False):
+        timer 0.4 repeat True action If(len(picked) < 3, SetScreenVariable("picked", picked + [len(picked)]), Return(total))

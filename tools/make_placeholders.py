@@ -753,6 +753,8 @@ SL = {
     "funtimefreddy": dict(body=(235, 232, 228), trim=(220, 80, 160), eye=(60, 110, 255), kind="freddy"),
     "funtimefoxy":   dict(body=(240, 236, 232), trim=(235, 90, 150), eye=(255, 210, 60), kind="foxy"),
     "ballora":       dict(body=(70, 90, 190), trim=(180, 120, 210), eye=(130, 200, 255), kind="ballora"),
+    # Chapter 6: Scrap Baby, a rusted patchwork of Baby's parts
+    "scrapbaby":     dict(body=(150, 84, 44), trim=(176, 160, 140), eye=(255, 140, 40), kind="baby", tag="SCRAP"),
 }
 
 
@@ -790,7 +792,7 @@ def draw_sl(key, stage):
     if stage < 3:
         d.rounded_rectangle([cx - 90, 520, cx + 90, 720], 30, fill=(10, 8, 10))  # hollow chest
         d.line([(cx - 70, 560), (cx + 60, 690)], fill=(80, 80, 85), width=5)
-        d.text((cx, 740), "SCOOPED", font=font(26, True), fill=(160, 40, 40), anchor="mm")
+        d.text((cx, 740), c.get("tag", "SCOOPED"), font=font(26, True), fill=(160, 40, 40), anchor="mm")
     # arms
     if stage >= 1:
         for s in (-1, 1):
@@ -959,6 +961,142 @@ def ch5_art():
     draw_ennard()
 
 
+# ------------------------------------------------------------ Chapter 6 art
+# Freddy Fazbear's Pizzeria. Scrap animatronics: Molten Freddy, Scrap Baby, Lefty
+# (stages: broken, arms, legs, face, fixed) and Scraptrap (night enemy only).
+
+def _stage_set(key, cdef):
+    CHARS[key] = cdef
+    for st in range(4):
+        draw_char(key, st)
+    d = os.path.join(IMG, "chars")
+    face = Image.open(os.path.join(d, f"{key}_fixed.png")).convert("RGBA")
+    r, g, b, a = face.split()
+    face = Image.merge("RGBA", (r.point(lambda v: int(v * 0.8)), g.point(lambda v: int(v * 0.8)), b.point(lambda v: int(v * 0.8)), a))
+    face.save(os.path.join(d, f"{key}_face.png"))
+
+
+def bg_pz(name, label, base, kind):
+    im = gradient(tuple(min(255, v + 14) for v in base), tuple(v // 3 for v in base))
+    d = ImageDraw.Draw(im)
+    if kind == "day":
+        checker_floor(d, 640, (210, 200, 180), (150, 130, 110))
+        d.rectangle([0, 0, W, 120], fill=(120, 20, 40))
+        d.text((960, 60), "FREDDY FAZBEAR'S PIZZA", font=font(66, True), fill=(250, 230, 160), anchor="mm")
+        d.rectangle([640, 170, 1280, 600], fill=(60, 30, 50))  # show stage
+        d.rectangle([640, 600, 1280, 640], fill=(110, 70, 40))
+        for x in (680, 1240):
+            d.polygon([(x, 170), (x + 20, 170), (x + 90, 600), (x - 90, 600)], fill=(150, 20, 40))
+        for x in (180, 520, 1400, 1740):
+            d.ellipse([x - 130, 760, x + 130, 840], fill=(150, 90, 50))  # tables
+            d.rectangle([x - 12, 820, x + 12, 940], fill=(100, 60, 30))
+            d.polygon([(x - 18, 730), (x + 18, 730), (x, 690)], fill=(230, 60, 100))  # party hat
+        for k in range(14):
+            d.ellipse([60 + k * 135, 150 + (k % 3) * 22, 90 + k * 135, 180 + (k % 3) * 22], fill=[(230, 60, 80), (80, 140, 230), (240, 200, 60)][k % 3])  # balloons
+    elif kind == "workshop":
+        d.rectangle([0, 780, W, H], fill=(26, 24, 22))
+        d.rectangle([420, 560, 1500, 660], fill=(90, 70, 50))
+        for x in (460, 1420):
+            d.rectangle([x, 660, x + 40, 900], fill=(60, 46, 32))
+        for x in (80, 1580):
+            d.rectangle([x, 160, x + 260, 780], fill=(44, 40, 36))
+            for y in range(200, 760, 110):
+                d.rectangle([x + 12, y, x + 248, y + 12], fill=(100, 92, 84))
+                d.rectangle([x + 30, y - 50, x + 90, y], fill=(120, 60, 40)); d.rectangle([x + 130, y - 36, x + 210, y], fill=(80, 90, 110))
+        d.ellipse([820, 60, 1100, 160], fill=(240, 220, 150))  # work lamp
+        d.text((960, 1010), "WORKSHOP", font=font(30, True), fill=(220, 200, 150), anchor="mm")
+    elif kind == "office":
+        d.rectangle([0, 700, W, H], fill=(20, 18, 20))
+        d.rectangle([420, 320, 1500, 720], fill=(26, 22, 30))
+        d.rectangle([560, 440, 1360, 700], fill=(8, 8, 12))  # front doorway
+        d.rectangle([60, 360, 380, 700], fill=(6, 6, 8), outline=(70, 70, 76), width=10)    # left vent
+        d.rectangle([1540, 360, 1860, 700], fill=(6, 6, 8), outline=(70, 70, 76), width=10) # right vent
+        for x in (100, 1580):
+            for k in range(6):
+                d.line([(x + 20, 390 + k * 46), (x + 280, 390 + k * 46)], fill=(50, 50, 56), width=6)
+        d.rectangle([720, 760, 1200, 960], fill=(60, 60, 66))   # desk
+        d.rectangle([800, 800, 1120, 940], fill=(10, 20, 30), outline=(110, 110, 120), width=8)  # monitor
+        d.ellipse([1240, 800, 1360, 920], fill=(80, 80, 88)); d.line([(1300, 860), (1330, 820)], fill=(200, 200, 200), width=8)  # fan
+    elif kind == "front":
+        d.polygon([(0, 0), (680, 300), (680, 800), (0, H)], fill=(24, 20, 22))
+        d.polygon([(W, 0), (1240, 300), (1240, 800), (W, H)], fill=(20, 16, 18))
+        d.rectangle([680, 300, 1240, 800], fill=(4, 4, 6))
+        d.polygon([(0, H), (680, 800), (1240, 800), (W, H)], fill=(34, 30, 32))
+        for k in range(5):
+            d.line([(300 + k * 340, H), (820 + k * 70, 800)], fill=(44, 40, 42), width=6)
+    elif kind == "vent":
+        for k in range(8):
+            m = k * 70
+            d.rectangle([m, m // 2 + 120, W - m, H - m // 2 - 80], outline=(76, 70, 64), width=8)
+        d.rectangle([760, 380, 1160, 640], fill=(3, 3, 4))
+    elif kind == "vent_closed":
+        d.rectangle([300, 140, 1620, 940], fill=(80, 74, 70), outline=(40, 38, 36), width=18)
+        for x in range(360, 1600, 130):
+            for y in (200, 880):
+                d.ellipse([x - 14, y - 14, x + 14, y + 14], fill=(50, 46, 44))
+        for y in range(240, 860, 90):
+            d.line([(330, y), (1590, y)], fill=(58, 54, 50), width=8)
+        d.text((960, 540), "VENT SHUT", font=font(60, True), fill=(120, 110, 100), anchor="mm")
+    elif kind == "salvage":
+        d.rectangle([0, 800, W, H], fill=(14, 14, 16))
+        d.rectangle([420, 640, 1500, 720], fill=(78, 78, 84))
+        d.rectangle([460, 720, 500, 900], fill=(50, 50, 56)); d.rectangle([1420, 720, 1460, 900], fill=(50, 50, 56))
+        d.ellipse([860, 40, 1060, 120], fill=(230, 220, 190))
+        d.polygon([(900, 100), (1020, 100), (1300, 640), (620, 640)], fill=(60, 56, 44))  # lamp cone
+        d.text((960, 1010), "SALVAGE", font=font(30, True), fill=(220, 120, 80), anchor="mm")
+    finish(im, name)
+
+
+def ch6_art():
+    bg_pz("pz_day", "", (60, 30, 36), "day")
+    bg_pz("pz_workshop", "", (36, 32, 30), "workshop")
+    bg_pz("pz_office", "", (22, 20, 28), "office")
+    bg_pz("pz_front", "", (16, 14, 18), "front")
+    bg_pz("pz_vent", "", (22, 20, 20), "vent")
+    bg_pz("pz_vent_closed", "", (36, 32, 30), "vent_closed")
+    bg_pz("pz_salvage", "", (20, 18, 18), "salvage")
+    # Molten Freddy: melted, glowing orange wax over an exposed endoskeleton
+    _stage_set("moltenfreddy", dict(fur=(196, 112, 44), belly=(228, 172, 90), eye=(255, 235, 160), ears="round",
+                                    withered=True, tie=None))
+    # Lefty: tall, black, with a gold-trimmed hat
+    _stage_set("lefty", dict(fur=(30, 30, 34), belly=(64, 64, 72), eye=(240, 240, 240), ears="round", hat=True,
+                             tie=(190, 160, 50)))
+    for st in range(5):
+        draw_sl("scrapbaby", st)
+    # Scraptrap: the rusted Springtrap. Only exists as a night enemy.
+    CHARS["scraptrap"] = dict(fur=(176, 104, 42), belly=(196, 150, 84), eye=(255, 200, 80), ears="long", withered=True)
+    draw_char("scraptrap", 2)
+    src = os.path.join(IMG, "chars", "scraptrap_legs.png")
+    im = Image.open(src).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    cx = CW // 2
+    for (x0, y0) in [(cx - 60, 520), (cx + 80, 620), (cx - 140, 700), (cx + 20, 760)]:
+        d.line([(x0, y0), (x0 + 30, y0 + 50), (x0 + 10, y0 + 90)], fill=(120, 40, 20), width=6)
+    im.save(os.path.join(IMG, "chars", "scraptrap_broken.png"))
+    os.remove(src)
+    for k in ("scraptrap",):
+        for st in ("arms", "fixed"):
+            pth = os.path.join(IMG, "chars", f"{k}_{st}.png")
+            if os.path.exists(pth):
+                os.remove(pth)
+
+
+def ch6_audio():
+    def noise(n, amp=1.0):
+        return [random.uniform(-1, 1) * amp for _ in range(n)]
+    n = int(RATE * 1.4)   # a long metallic scrape
+    write_wav("scrape.wav", [(random.uniform(-1, 1) * 0.35 + math.sin(2 * math.pi * (1800 + 900 * math.sin(i / 900.0)) * i / RATE) * 0.25) *
+                             min(1.0, i / 2000) * math.exp(-i / RATE * 1.3) for i in range(n)])
+    n = int(RATE * 1.6)   # steam hiss
+    write_wav("hiss.wav", [random.uniform(-1, 1) * 0.5 * math.sin(math.pi * i / n) ** 0.5 for i in range(n)])
+    n = int(RATE * 0.9)   # the audio lure: two bright tones
+    write_wav("lure.wav", [math.sin(2 * math.pi * (660 if i < n // 2 else 880) * i / RATE) * 0.5 * math.exp(-((i % (n // 2)) / RATE) * 5) for i in range(n)])
+    n = int(RATE * 0.5)   # shock crackle
+    write_wav("shock.wav", [random.uniform(-1, 1) * 0.8 * (1 if (i // 120) % 2 == 0 else 0.3) * math.exp(-i / RATE * 4) for i in range(n)])
+    n = int(RATE * 1.6)   # Lefty: slow low rumble
+    write_wav("rumble.wav", [(math.sin(2 * math.pi * 52 * i / RATE) * 0.7 + random.uniform(-1, 1) * 0.12) * math.sin(math.pi * i / n) for i in range(n)])
+
+
 # ---------------------------------------------------------------------- audio
 
 RATE = 22050
@@ -1069,7 +1207,9 @@ if __name__ == "__main__":
     ch3_art()
     ch4_art()
     ch5_art()
+    ch6_art()
     audio()
     ch4_audio()
+    ch6_audio()
     musicbox_tune()
     print("placeholders written")

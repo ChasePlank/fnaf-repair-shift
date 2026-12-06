@@ -41,6 +41,12 @@ define bnb = Character("Bon-Bon", color="#6fa8ff")
 define fx = Character("Funtime Foxy", color="#ff9ac0")
 define bl = Character("Ballora", color="#9aa8ff", what_prefix="{i}", what_suffix="{/i}")
 define en = Character("Ennard", color="#c8c8d0", what_prefix="{b}", what_suffix="{/b}")
+## Chapter 6 — the new pizzeria. Management is an unnamed corporate voice.
+define mgmt = Character("Management", color="#9aa0a6", what_prefix="{i}", what_suffix="{/i}")
+define mf = Character("Molten Freddy", color="#ff9a3c")
+define sb = Character("Scrap Baby", color="#ff7a4a")
+define lf = Character("Lefty", color="#9a9aa8")
+define sct = Character("Scraptrap", color="#c8843a", what_prefix="{b}", what_suffix="{/b}")
 
 ## ---------------------------------------------------------------- data
 init python:
@@ -79,6 +85,11 @@ init python:
         "funtimefoxy":   {"name": "Funtime Foxy",   "where": "Funtime Auditorium", "bg": "sl_auditorium", "death": "He saw you. Move in the dark. Freeze in the light."},
         "ballora":       {"name": "Ballora",        "where": "Ballora Gallery",    "bg": "sl_gallery",    "death": "She heard you. Only move when the music is loud."},
         "ennard":        {"name": "Ennard",         "where": "Everywhere",         "bg": "sl_control",    "death": "He caught you. Lead him to the Scooping Room."},
+        # Chapter 6 (the new pizzeria): days = repair, nights = real time
+        "scraptrap":    {"name": "Scraptrap",     "where": "Front Hall",  "bg": "pz_front",    "tip": "He's always coming. Watch the motion detector, and hold the light on him at the front."},
+        "scrapbaby":    {"name": "Scrap Baby",    "where": "Vents",       "bg": "pz_vent",     "tip": "Scraping in a vent means she's close. When she reaches the grate, play the audio lure.", "death": "Her claw closed before you could pull your hand away."},
+        "moltenfreddy": {"name": "Molten Freddy", "where": "Vents",       "bg": "pz_vent",     "tip": "Hold the shutter at his vent. Never use the audio lure while he's near.", "death": "Something hot and wet closed around your arm."},
+        "lefty":        {"name": "Lefty",         "where": "Front Hall",  "bg": "pz_front",    "tip": "The light does nothing to him. Hold shock until he backs off.", "death": "He was bigger than the doorway."},
     }
     ## The four selectable on Nights 1-4. Golden Freddy is always Night 5.
     REPAIR_ORDER = ["freddy", "bonnie", "chica", "foxy"]
@@ -109,6 +120,13 @@ default ch5_hints = 0          # times you asked Circus Baby
 default ch5_stage = "broken"
 default ch5_key = None
 default ch5_i = 0
+## Chapter 6
+default coins = 60
+default c6_day = 0
+default c6 = {"moltenfreddy": None, "scrapbaby": None, "lefty": None}   # None / failed / passed / fixed
+default persistent.ch6_fixed = 0
+default persistent.ch6_salv_seen = False
+default persistent.ch6_howto_seen = False
 
 default persistent.assist_mode = False
 default persistent.guard_name = None
@@ -157,6 +175,13 @@ image bg sl_auditorium = "images/bg/sl_auditorium.png"
 image bg sl_gallery = "images/bg/sl_gallery.png"
 image bg sl_breaker = "images/bg/sl_breaker.png"
 image bg sl_scoop = "images/bg/sl_scoop.png"
+image bg pz_day = "images/bg/pz_day.png"
+image bg pz_workshop = "images/bg/pz_workshop.png"
+image bg pz_office = "images/bg/pz_office.png"
+image bg pz_front = "images/bg/pz_front.png"
+image bg pz_vent = "images/bg/pz_vent.png"
+image bg pz_vent_closed = "images/bg/pz_vent_closed.png"
+image bg pz_salvage = "images/bg/pz_salvage.png"
 image black = Solid("#000")
 image redflash = Solid("#b0001a")
 
@@ -181,6 +206,11 @@ init python:
         for _s in ("broken", "arms", "legs", "face", "fixed"):
             renpy.image((_k, _s), "images/chars/%s_%s.png" % (_k, _s))
     renpy.image(("ennard", "broken"), "images/chars/ennard_broken.png")
+    ## Chapter 6: salvaged animatronics are repaired like Chapter 5 (with a face stage).
+    for _k in ("moltenfreddy", "scrapbaby", "lefty"):
+        for _s in ("broken", "arms", "legs", "face", "fixed"):
+            renpy.image((_k, _s), "images/chars/%s_%s.png" % (_k, _s))
+    renpy.image(("scraptrap", "broken"), "images/chars/scraptrap_broken.png")
 
 ## ---------------------------------------------------------------- transforms
 transform sprite_pos(x=0.5):

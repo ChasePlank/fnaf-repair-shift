@@ -173,3 +173,81 @@ label devtest_chapters:
     $ persistent.chapter_unlocked = 6
     call screen chapter_select
     return
+
+
+## Chapter 6 helpers: the bot prefers repair, otherwise work. Intro screens are skipped.
+init python:
+    def _c6_pick(items, **kw):
+        vals = [getattr(v, "value", v) for (t, v) in items if v is not None]
+        for v in vals:
+            if isinstance(v, tuple) and v[0] == "repair":
+                return v
+        if "work" in vals:
+            return "work"
+        return vals[0]
+
+label _c6_setup:
+    python:
+        _autohit = True
+        _night_len = 40.0
+        _salv_len = 14.0
+        store.menu = _c6_pick
+        renpy.display_menu = store.menu
+        config.skipping = "fast"
+        _preferences.skip_unseen = True
+        _orig_cs6 = renpy.call_screen
+        def _cs6(name, *a, **k):
+            if name in ("pz_intro", "pz_controls", "salvage_intro"):
+                return None
+            return _orig_cs6(name, *a, **k)
+        renpy.call_screen = _cs6
+    return
+
+## Chapter 6: bot plays everything and passes every salvage.
+label devtest_ch6:
+    pause 0.3
+    call _c6_setup
+    jump chapter6_start
+
+## Chapter 6: the bot fails every salvage, then repairs the three animatronics in the day.
+label devtest_ch6_salvage_fail:
+    pause 0.3
+    call _c6_setup
+    $ _salvbad = True
+    jump chapter6_start
+
+## Chapter 6, Night 5 with all three animatronics loose.
+label devtest_ch6_n5:
+    pause 0.3
+    call _c6_setup
+    python:
+        reset_chapter_state(6)
+        coins = 0
+        c6 = {"moltenfreddy": "failed", "scrapbaby": "failed", "lefty": "failed"}
+        c6_day = 4
+    jump c6_day_hub_n5
+
+label c6_day_hub_n5:
+    $ c6_day += 1
+    $ night = c6_day
+    jump c6_night_play
+
+## Chapter 6: nobody plays on Night 3. Something should kill you. Retry Night should work.
+label devtest_ch6_retry:
+    python:
+        _night_len = 120.0
+        store.menu = _c6_pick
+        renpy.display_menu = store.menu
+        _orig_cs = renpy.call_screen
+        def _cs(name, *a, **k):
+            if name == "ch4_death_screen":
+                renpy.pause(2.0)
+                return "retry"
+            if name in ("pz_intro", "pz_controls"):
+                return None
+            return _orig_cs(name, *a, **k)
+        renpy.call_screen = _cs
+        reset_chapter_state(6)
+        c6 = {"moltenfreddy": "failed", "scrapbaby": "failed", "lefty": "failed"}
+        c6_day = 2
+    jump c6_day_hub_n5

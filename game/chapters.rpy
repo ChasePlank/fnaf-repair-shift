@@ -6,7 +6,7 @@
 ##   Chapter 3 — Fazbear's Fright (FNAF 3). Phantoms, then Springtrap. Sends you to Ch4.
 ##   Chapter 4 — The Nightmare (FNAF 4). Real time. Wake up in the elevator.
 ##   Chapter 5 — Sister Location. Four repairs, then Ennard. Sends you to Ch6.
-##   Chapter 6 — Freddy Fazbear's Pizzeria (FNAF 6). Coming next.
+##   Chapter 6 — Freddy Fazbear's Pizzeria (FNAF 6). Days repair, nights real time. Not the last chapter.
 ## Finishing a chapter raises persistent.chapter_unlocked.
 ## =============================================================================
 
@@ -48,18 +48,3 @@ screen chapter_select():
                         spacing 4
                         text ("CHAPTER %d — %s" % (c["num"], c["title"])) size 40 bold True color ("#eeeeee" if unlocked else "#555")
                         text (c["sub"] if unlocked else "Locked — finish the previous chapter") size 26 color ("#c8102e" if unlocked else "#444")
-
-
-## Chapter 6 — Freddy Fazbear's Pizzeria (FNAF 6). Coming next.
-label chapter6_start:
-    $ reset_chapter_state(6)
-    $ chapter_ease = 5 in persistent.good_endings
-    scene black
-    with dissolve
-    show text "{size=90}{b}CHAPTER 6{/b}{/size}\n{size=40}Freddy Fazbear's Pizzeria{/size}" at truecenter
-    with dissolve
-    pause 2.0
-    hide text
-    "Fresh paint. Empty tables. Nobody here."
-    "{b}Chapter 6 is still being built.{/b}"
-    return

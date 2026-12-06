@@ -81,11 +81,16 @@ The character who sends the player to the next chapter talks to them about it fi
 - Endings: 4 or fewer mistakes = **SHOWTIME** (good, Chapter 6 easier), otherwise **SCOOPED OUT**.
 - Hand-off: Circus Baby tells you about a new pizzeria and sends you up the elevator. When you arrive, her voice is gone. Unlocks Chapter 6.
 
-### Chapter 6 — Freddy Fazbear's Pizzeria (FNAF 6) — PLANNED
-- Pizzeria Simulator: run the pizzeria by day, survive at night (true-game style).
-- Salvage minigame first, for Scrap Baby, Molten Freddy, Lefty and the Springtrap variant (Scraptrap). **You can't abandon a salvage.** Failing isn't death: that animatronic becomes an enemy you have to survive at night. Passing means you don't have to deal with them.
-- Scraptrap is the main antagonist. He's technically Springtrap, which is why he didn't die in Chapter 3. The whole game builds toward finding and killing him.
-- **Final battle:** the characters who remember earlier chapters help you (Golden Freddy, the Puppet, Springtrap?, Ennard?). A chapter's good ending makes its helper stronger (e.g. good Ch1 ending = stronger Golden Freddy).
+### Chapter 6 — Freddy Fazbear's Pizzeria (FNAF 6) — BUILT (except the final battle)
+- 5 days and 5 nights. Two more days than animatronics, so the player can build up coins. Coins buy parts.
+- **Day:** one action. Work (two non-lethal skill checks, earns coins) or repair a failed salvage (4 checks: arms, legs, face, full; failing is death, load a save). Standard or premium parts (premium costs x1.5, zones +12). Retrying a salvage costs coins and doesn't use up the day.
+- **Night:** real time, 5 minutes, Retry Night on death. Desk, left vent, right vent, front hall. Motion detector (amber/red). Light, shock/shutter and audio lure. Sounds are panned left or right.
+  - **Scraptrap** is always there. Hold the light on him at the front. He can never be fixed.
+  - **Lefty:** hold shock at the front. **Scrap Baby:** audio lure when she's at the grate. **Molten Freddy:** hold the shutter, and never use the lure near him.
+  - Night 1 is Scraptrap only. After that, every animatronic whose salvage failed shows up every night. Fixed or passed ones don't.
+- **Salvage:** 6 AM after Nights 1, 2 and 3 (Molten Freddy, Scrap Baby, Lefty). Shock the glowing eyes in time. 3 strikes fails it. Not death. You can't abandon one.
+- **End:** Scraptrap says hello again, he is not beaten, and the chapter ends "to be continued". It is not the last chapter. The ending is still to be decided.
+- **Planned, not built: final battle.** Helpers come only from Golden Freddy (Chapter 1), the Puppet (Chapter 2) and Circus Baby (Chapter 5). Nothing from Chapters 3 or 4. A good ending in that chapter makes its helper stronger. The data hook is `helper_strength()` in `chapter6.rpy`.
 
 ## Fan-made characters
 The user plans to mix canon and fan-made animatronics. See the header of `game/characters.rpy` for how to add one.

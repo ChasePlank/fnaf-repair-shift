@@ -133,6 +133,7 @@ init -4 python:
         door=(1640, 300, 120, 40),         # the recharge room door. It opens when the fuse is in.
         fuse=(1500, 880),                  # hidden. Only Roxy's x-ray shows it.
         window=(1700, 220), capsule=(1760, 110))
+    RUIN_COMPUTER = (1620, 140)          # the console in Burntrap's room (the second half of the finale)
     RUIN_BODY = ("body", 1730, 500)   # Bonnie's lore piece, in the Bowl pocket
     RUIN_PART_SLOTS = [p[0] for _r in RUIN_ROOMS.values() for p in _r["parts"]]
     RUIN_EARLY_SLOTS = [p[0] for _n in RUIN_EARLY for p in RUIN_ROOMS[_n]["parts"]]
@@ -246,7 +247,7 @@ init -4 python:
             if self.fin:
                 if not store.c7_fin_broken:
                     w.append(self.d["barrier"])
-                if not store.c7_fin_fuse:
+                if not store.c7_fin_fuse or store.c7_fin_phase >= 2:
                     w.append(self.d["door"])
                 return w
             if not self._alc_open():
@@ -492,6 +493,11 @@ init -4 python:
                     if lid not in store.c7_read and math.hypot(x - self.px, y - self.py) < 46:
                         self._finish(("lore", lid))
                         return
+                if store.c7_fin_phase >= 2:
+                    cx, cy = RUIN_COMPUTER
+                    if math.hypot(cx - self.px, cy - self.py) < 60:
+                        self._finish("computer", keep=False)
+                    return
                 wx, wy = self.d["window"]
                 if store.c7_fin_fuse and math.hypot(wx - self.px, wy - self.py) < 70:
                     self._finish("burn", keep=False)
@@ -635,6 +641,8 @@ init -4 python:
             return out
 
         def _bot_target(self):
+            if self.fin and store.c7_fin_phase >= 2:
+                return RUIN_COMPUTER
             if self.fin:
                 for (lid, x, y) in self.d["lore"]:
                     if lid not in store.c7_read:
@@ -730,6 +738,12 @@ init -4 python:
                 R("#2a1008", cx0 - 38, cy0 - 28, 76, 136)
                 R("#ff7a1a", cx0 - 22, cy0 - 6, 10, 10)
                 R("#ff7a1a", cx0 + 12, cy0 - 6, 10, 10)
+                if store.c7_fin_phase >= 2:
+                    kx, ky = RUIN_COMPUTER
+                    R("#6a6a76", kx - 40, ky - 28, 80, 56)
+                    R("#103018" if self.t % 1.0 < 0.5 else "#1a5a2a", kx - 32, ky - 20, 64, 32)
+                    if store.c7_eclipse:
+                        self._text(rv, "COMPUTER", 22, "#ffd7a0", kx, ky + 34, st, at)
                 if self.fuse_t > 0 and not store.c7_fin_fuse:
                     fx0, fy0 = d["fuse"]
                     R("#b45cff60", fx0 - 40, fy0 - 40, 80, 80)
@@ -851,7 +865,7 @@ init -4 python:
                 bx += 120
             req = 0 if self.fin else c7_room_left(self.room)
             if self.fin:
-                self._text(rv, "Find Burntrap. Tear things open (V), see what is hidden (X).", 26, "#9fe8ff", 1000, 70, st, at, center=False)
+                self._text(rv, ("Stop him. Find a way to the doors." if store.c7_fin_phase >= 2 else "Find Burntrap. Tear things open (V), see what is hidden (X)."), 26, "#9fe8ff", 1000, 70, st, at, center=False)
             else:
                 self._text(rv, ("Notes left to read: %d" % req) if req else "Everything here is read. Head on when you're ready.", 28, "#9fe8ff", 1300, 70, st, at, center=False)
             nr = len([1 for (lid, x, y) in d["lore"] if lid in store.c7_read])
@@ -870,7 +884,7 @@ init -4 python:
                 ex, ey = self.px - 34 + 6 * math.sin(self.t * 3), self.py - 40
                 R("#ff9a2a", ex - 9, ey - 9, 9, 18)
                 R("#9a7aff", ex, ey - 9, 9, 18)
-                self._text(rv, "Eclipse: stay close. This place is not empty.", 26, "#ffd7a0", 960, 130, st, at)
+                self._text(rv, ("Eclipse: the computer. Hurry. I can't hold him." if store.c7_fin_phase >= 2 else "Eclipse: stay close. This place is not empty."), 26, "#ffd7a0", 960, 130, st, at)
             elif store.c7_eclipse:
                 ex, ey = self.px - 34 + 6 * math.sin(self.t * 3), self.py - 40
                 R("#ff9a2a", ex - 9, ey - 9, 9, 18)

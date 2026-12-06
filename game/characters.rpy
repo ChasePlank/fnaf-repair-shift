@@ -160,6 +160,7 @@ default c7_moon_down = False
 default c7_moon_warned = False
 default c7_fin_broken = False
 default c7_fin_fuse = False
+default c7_fin_phase = 0
 default c7_pos = None
 default c7_pos_room = None
 default c7_room = "atrium"

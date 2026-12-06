@@ -176,6 +176,8 @@ label chapter7_start:
         store.c7_moon_lvl = 0
         store.c7_fin_broken = store.c7_fin_fuse = False
         store.c7_fin_phase = 0
+        store.c7_fin_moon_t = 0.0
+        store.c7_fin_i = store.c7_fin_fails = 0
         store.c7_pos = None
     scene black
     with dissolve
@@ -278,6 +280,8 @@ label c7_play:
         jump c7_burn
     if _r == "computer":
         jump c7_computer
+    if _r == "eclipse_back":
+        jump c7_eclipse_back
     if isinstance(_r, tuple) and _r[0] == "lore":
         $ c7_lore_id = _r[1]
         call c7_note
@@ -597,6 +601,11 @@ label c7_death:
         jump c7_play
     $ _who = RUIN_NAMES[c7_who]
     $ _res = renpy.call_screen("ruin_death", "%s got you." % _who, C7_DEATH.get(c7_who, ""))
+    if c7_room == "pit" and c7_fin_phase >= 2:
+        $ c7_pos = (1620, 230)
+        $ c7_pos_room = "pit"
+        $ c7_fin_moon_t = c7_fin_moon_total
+        jump c7_play
     $ c7_pos = None
     jump c7_play
 
@@ -730,17 +739,21 @@ label c7_burn_2:
 
 label c7_computer:
     $ quick_menu = True
-    $ _fails = 0
-    $ _i = 0
-    $ _plan = [("FIREWALL", 2, 1.0, 50), ("SIGNAL", 2, 1.1, 46), ("BACKDOOR", 3, 1.1, 44), ("OVERRIDE", 3, 1.2, 40), ("POWER CUT", 3, 1.3, 38)]
+    $ c7_fin_i = 0
+    $ c7_fin_fails = 0
     if c7_eclipse:
         "The console has one working key and a lot of rolling code. Eclipse's voice crackles from the ceiling, thin and far away."
-        ecl "Match what I show you. If you miss, he gets me."
+        ecl "Match what I show you. If you miss, I will shut down. Something else will wake up. Hide, and wait for me."
     else:
         "The console is a mess of old code and a power diagram. I don't know what I'm looking at. But I can see the green line of the hack, and I can see where to cut it."
         "Behind the door, the fight goes on. Every wrong move I make is a step in Monty's favor."
-    while _i < len(_plan):
-        $ _part, _h, _sp, _z = _plan[_i]
+    jump c7_computer_loop
+
+
+label c7_computer_loop:
+    $ _plan = [("FIREWALL", 2, 1.0, 50), ("SIGNAL", 2, 1.1, 46), ("BACKDOOR", 3, 1.1, 44), ("OVERRIDE", 3, 1.2, 40), ("POWER CUT", 3, 1.3, 38)]
+    while c7_fin_i < len(_plan):
+        $ _part, _h, _sp, _z = _plan[c7_fin_i]
         $ quick_menu = False
         play sound "audio/check_alert.wav"
         $ _sc = renpy.call_screen("skill_check", who="Burntrap's console", part=_part, hits=_h, speed=_sp, zone=_z, reverse=False, title=None)
@@ -749,34 +762,55 @@ label c7_computer:
             $ open("/tmp/devlog.txt", "a").write("c7 fin %s %s\n" % (_part, _sc))
             $ config.skipping = "fast"
         if _sc == "fail":
-            $ _fails += 1
+            $ c7_fin_fails += 1
             play sound "audio/shock.wav"
             if c7_eclipse:
-                ecl "{b}Error. Error. He is in. He is...{/b}"
-                "The static closes over Eclipse. His eyes go out. Then they come back on, red and steady."
-                "He drops from the ceiling without a sound."
-                $ _res = renpy.call_screen("ruin_death", "Eclipse got you.", "Burntrap took control of him. Corrupted, not destroyed. Try the console again.")
-                $ c7_pos = (1700, 265)
+                ecl "{b}Error. He is in. He is...{/b}"
+                "The static closes over Eclipse. His light goes out. The ceiling goes dark."
+                "Then a second pair of eyes opens in the dark. Blue and sharp. Moon."
+                $ c7_fin_moon_total = 10.0 + 8.0 * c7_fin_fails
+                $ c7_fin_moon_t = c7_fin_moon_total
+                if c7_fin_fails > 1:
+                    "He's awake longer this time. Eclipse is slower to come back."
+                $ c7_pos = (1620, 230)
                 $ c7_pos_room = "pit"
                 jump c7_play
-            elif _fails == 1:
+            elif c7_fin_fails == 1:
                 "A crash behind the door. Freddy's chest plate rings, then falls silent."
                 rox "Monty got past Freddy! He's coming for me! {b}Chica, get back!{/b}"
                 "Freddy isn't destroyed. He's down, and the signal is already in him."
-            elif _fails == 2:
+            elif c7_fin_fails == 2:
                 rox "I can hear him. He's right in front of me. I can't... I can't see him, I can't..."
                 "Claws, a short scream, then quiet. Then a green glow under the door."
-            elif _fails == 3:
+            elif c7_fin_fails == 3:
                 gch "Everybody, behind me! I'll sing, I'll...!"
                 "Her voice box crackles. Stops. A second glow joins the first."
             else:
                 "The door slides open on its own. Four shapes stand in the light, eyes green, claws out."
                 $ _res = renpy.call_screen("ruin_death", "They got you.", "Burntrap's hack finished. They were corrupted, not destroyed. Try the console again.")
-                $ c7_pos = (1700, 265)
+                $ c7_fin_i = 0
+                $ c7_fin_fails = 0
+                $ c7_pos = (1620, 230)
                 $ c7_pos_room = "pit"
                 jump c7_play
         else:
-            $ _i += 1
+            $ c7_fin_i += 1
+    jump c7_hack_stopped
+
+
+label c7_eclipse_back:
+    $ quick_menu = True
+    stop sound
+    "The blue eyes flicker and go out. A warm orange light comes on above me."
+    ecl "...Back. I am sorry. He is still pushing. Try again."
+    "I go back to the console."
+    $ c7_pos = None
+    $ c7_pos_room = None
+    jump c7_computer_loop
+
+
+label c7_hack_stopped:
+    $ c7_pos = None
     play sound "audio/chime.wav"
     "The last line of code goes dark. The green light along the cables stutters, jumps, and dies."
     btr "{b}No. No, no, no. NO.{/b}"
@@ -784,19 +818,59 @@ label c7_computer:
     if c7_eclipse:
         ecl "Corruption blocked. He is out. I... I can feel myself again."
     else:
+        "Behind the door, green light fades out of four sets of eyes, one after another. The scrape of claws stops."
         mon "...Did I hurt anyone? Freddy? Roxy? Are you...?"
         gfr "I'm fine. You didn't. You didn't."
-    "Locks pop all over the room. The door slides open, and the four of them rush in."
+        rox "My head is quiet. It was so loud. It's quiet now."
+        gch "Everyone, count off! One... two..."
+    "Locks pop all over the room. The door slides open, and they all rush in."
     gch "[guard_name]!"
-    rox "You're all right. I can't see, but I can tell. You smell like fear and old pizza."
+    gfr "Are you hurt? Say something."
+    g "I'm okay. I'm all right. We're all all right."
+    rox "I can't see, but I can tell. You smell like fear and old pizza."
+    mon "I'm so sorry. I'm so, so sorry."
+    g "It wasn't you. It was him."
+    "Everyone turns toward the station. We walk over together, in a line: Freddy, Chica, Monty, Roxy, and me."
     if c7_eclipse:
-        ecl "He is not finished. His station still has power."
-    btr "{i}This isn't over.{/i}"
+        "Eclipse floats near my shoulder."
+    "Burntrap watches us come. The embers in his eyes shiver. For the first time, I can see something under the rage."
+    "Fear."
+    g "It's over, Burntrap. You lost. You're finished."
+    btr "..."
+    btr "{size=50}I always come back.{/size}"
+    "He says it low, the way you say it when you've said it a hundred times and every time it was true."
+    "I look past him, at the console. The screen still glows. It still has one open line."
+    g "We'll see about that."
+    "I walk to the console. The others stay at my back."
+    $ quick_menu = False
+    if config.developer and getattr(store, "_autohit", False):
+        $ open("/tmp/devlog.txt", "a").write("c7 fin dots\n")
+    else:
+        $ renpy.call_screen("c7_dots")
+    $ quick_menu = True
+    play sound "audio/shock.wav"
     scene black
     with hpunch
+    "The line connects. Somewhere in the walls, a relay clicks."
+    "Inside the recharge station, a spark. Then a flame, blue at the edge, orange at the heart. It crawls up the tubes and across his burned fur."
+    btr "{size=60}NO!{/size}"
+    "The station is a sealed glass box. There's nowhere for the heat to go. He slams against the glass, then claws at it, then only leans on it."
+    btr "{size=60}AAAAAAHHHH!{/size}"
+    "None of us look away. Freddy puts a hand on my shoulder. Chica covers her mouth. Monty and Roxy stand perfectly still."
+    "The scream thins out. The embers in his eyes go dim, then dark."
+    "The fire keeps burning for a long time. It lights the whole room."
+    mon "Is... is that it?"
+    g "I think so."
+    gfr "He's gone. Really gone."
+    if c7_eclipse:
+        ecl "I can no longer detect him. Anywhere."
+    "The Pizzaplex is quiet. For the first time since I arrived, nobody is hunting anybody."
+    scene black
+    with dissolve
     $ persistent.endings.add("ch7_sinkhole")
+    $ persistent.endings.add("ch7_burntrap")
     $ persistent.chapter_unlocked = max(persistent.chapter_unlocked, 7)
-    show text "{size=70}{b}TO BE CONTINUED{/b}{/size}\n{size=36}The final battle is not written yet.{/size}" at truecenter
+    show text "{size=70}{b}END OF CHAPTER 7{/b}{/size}\n{size=36}Burntrap is gone. This isn't the last chapter.{/size}" at truecenter
     with dissolve
     pause
     return

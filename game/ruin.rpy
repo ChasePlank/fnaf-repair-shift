@@ -132,7 +132,11 @@ init -4 python:
         barrier=(1280, 440, 60, 200),      # rubble. Monty's claws tear it open.
         door=(1640, 300, 120, 40),         # the recharge room door. It opens when the fuse is in.
         fuse=(1500, 880),                  # hidden. Only Roxy's x-ray shows it.
-        window=(1700, 220), capsule=(1760, 110))
+        window=(1700, 220), capsule=(1760, 110),
+        ## second half: the recharge hall is sealed (the rubble falls back) and Moon can hunt in it
+        blocks2=[(1280, 60, 60, 380), (1280, 440, 60, 200), (1280, 640, 60, 380), (1560, 560, 120, 120)],
+        hides2=[(1380, 880, 120, 70), (1750, 640, 70, 110), (1400, 70, 120, 66)],
+        moon_ring=[(1400, 170), (1800, 170), (1800, 900), (1400, 900)])
     RUIN_COMPUTER = (1620, 140)          # the console in Burntrap's room (the second half of the finale)
     RUIN_BODY = ("body", 1730, 500)   # Bonnie's lore piece, in the Bowl pocket
     RUIN_PART_SLOTS = [p[0] for _r in RUIN_ROOMS.values() for p in _r["parts"]]
@@ -177,6 +181,9 @@ init -4 python:
             self.fin = (room == "pit")
             self.d = RUIN_FINALE if self.fin else RUIN_ROOMS[room]
             self.fuse_t = 0.0
+            self.p2 = self.fin and store.c7_fin_phase >= 2
+            self.hides = (self.d["hides2"] if self.p2 else self.d["hides"])
+            self.blocks = (self.d["blocks2"] if self.p2 else self.d["blocks"])
             self.px, self.py = RUIN_START
             if store.c7_pos and store.c7_pos_room == room:
                 self.px, self.py = store.c7_pos
@@ -221,6 +228,11 @@ init -4 python:
                     self.foes.append(dict(key="moon", form=0, x=float(wps[0][0]), y=float(wps[0][1]), wp=wps, wi=1,
                                           state="patrol", ang=0.0, notice=0.0, lost=0.0, last=None, search=0.0, stun=0.0,
                                           prm=ruin_moon_form(lvl, len(store.c7_gens) if room == "daycare" else 0)))
+            if self.p2 and store.c7_fin_moon_t > 0:
+                wps = list(self.d["moon_ring"])
+                self.foes.append(dict(key="moon", form=0, x=float(wps[2][0]), y=float(wps[2][1]), wp=wps, wi=3,
+                                      state="patrol", ang=0.0, notice=0.0, lost=0.0, last=None, search=0.0, stun=0.0,
+                                      prm=ruin_moon_form(2)))
             self._bot = config.developer and getattr(store, "_c7_bot", False)
             self._nofoes = self._bot and not getattr(store, "_c7_bot_foes", False)
 
@@ -243,11 +255,13 @@ init -4 python:
             rv.blit(r, (int(x - r.width / 2) if center else int(x), int(y)))
 
         def _walls(self):
-            w = list(RUIN_BORDER) + list(self.d["blocks"])
+            w = list(RUIN_BORDER) + list(self.blocks)
+            if self.fin and self.p2:
+                return w
             if self.fin:
                 if not store.c7_fin_broken:
                     w.append(self.d["barrier"])
-                if not store.c7_fin_fuse or store.c7_fin_phase >= 2:
+                if not store.c7_fin_fuse:
                     w.append(self.d["door"])
                 return w
             if not self._alc_open():
@@ -359,7 +373,7 @@ init -4 python:
             if self.room == "bowl" and store.c7_curtain and math.hypot(RUIN_BODY[1] - self.px, RUIN_BODY[2] - self.py) < 90:
                 self._finish(("lore", "body"))
                 return
-            for h in self.d["hides"]:
+            for h in self.hides:
                 if self._near_rect(h, 8):
                     for f in self.foes:
                         if f["state"] == "chase" and math.hypot(f["x"] - self.px, f["y"] - self.py) < 280:
@@ -494,9 +508,18 @@ init -4 python:
                         self._finish(("lore", lid))
                         return
                 if store.c7_fin_phase >= 2:
-                    cx, cy = RUIN_COMPUTER
-                    if math.hypot(cx - self.px, cy - self.py) < 60:
-                        self._finish("computer", keep=False)
+                    if store.c7_fin_moon_t > 0:
+                        store.c7_fin_moon_t -= dt
+                        if store.c7_fin_moon_t <= 0:
+                            store.c7_fin_moon_t = 0
+                            self._finish("eclipse_back")
+                            return
+                    else:
+                        cx, cy = RUIN_COMPUTER
+                        if math.hypot(cx - self.px, cy - self.py) < 60:
+                            self._finish("computer", keep=False)
+                            return
+                    self._foes_step(dt, walls, False)
                     return
                 wx, wy = self.d["window"]
                 if store.c7_fin_fuse and math.hypot(wx - self.px, wy - self.py) < 70:
@@ -555,10 +578,14 @@ init -4 python:
             if self._near_rect(RUIN_EXIT) and self.t > 0.5:
                 self._finish("exit", keep=False)
                 return
+            self._foes_step(dt, walls, insafe)
+
+        def _foes_step(self, dt, walls, insafe):
+            d = self.d
             ## --- the enemies
             if self._nofoes:
                 return
-            fwalls = walls + [RUIN_SAFE]
+            fwalls = walls + ([] if self.fin else [RUIN_SAFE])
             for f in self.foes:
                 prm = f.get("prm") or RUIN_FORM[f["key"]][f["form"]]
                 mode = RUIN_FOES[f["key"]]["mode"]
@@ -713,11 +740,11 @@ init -4 python:
             ## walls
             for (x, y, w, h) in RUIN_BORDER:
                 R("#0c0c10", x, y, w, h)
-            for (x, y, w, h) in d["blocks"]:
+            for (x, y, w, h) in self.blocks:
                 R(d["wall"], x, y, w, h)
                 R("#ffffff22", x, y, w, 6)
             ## hides
-            for (x, y, w, h) in d["hides"]:
+            for (x, y, w, h) in self.hides:
                 R("#4a2f70", x, y, w, h)
                 R("#2a1a40", x + 8, y + 8, w - 16, h - 16)
                 self._text(rv, "HIDE", 20, "#c8a8ff", x + w / 2, y + h / 2 - 12, st, at)
@@ -993,6 +1020,31 @@ screen ruin_howto():
         text "{b}Notes{/b} (blue i) tell you what happened here. Read them to move on to the next place." size 30 color "#dddddd"
         null height 16
         textbutton "Got it" action Return() xalign 0.5 text_size 46
+
+
+screen c7_dots():
+    modal True
+    zorder 200
+    default a = False
+    default b = False
+    add Solid("#000000e8")
+    text "CONNECT THE TWO DOTS" size 70 bold True color "#9fe8ff" xalign 0.5 ypos 250
+    text "Click one dot, then the other." size 34 color "#cccccc" xalign 0.5 ypos 350
+    button:
+        xpos 600
+        ypos 500
+        xysize (90, 90)
+        background Solid("#ffe21a" if a else "#9fc4ff")
+        action SetScreenVariable("a", True)
+    button:
+        xpos 1230
+        ypos 500
+        xysize (90, 90)
+        background Solid("#ffe21a" if b else "#9fc4ff")
+        action If(a, SetScreenVariable("b", True))
+    if a and b:
+        add Solid("#ffe21a") xpos 690 ypos 540 xsize 540 ysize 10
+        timer 0.7 action Return(True)
 
 
 screen ruin_death(who, line):

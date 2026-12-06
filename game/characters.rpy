@@ -47,6 +47,16 @@ define mf = Character("Molten Freddy", color="#ff9a3c")
 define sb = Character("Scrap Baby", color="#ff7a4a")
 define lf = Character("Lefty", color="#9a9aa8")
 define sct = Character("Scraptrap", color="#c8843a", what_prefix="{b}", what_suffix="{/b}")
+## Chapter 7 - the ruined Pizzaplex. In the ruin Scraptrap is burned: "Burntrap".
+define gfr = Character("Glamrock Freddy", color="#e07a1a")
+define gch = Character("Glamrock Chica", color="#e8cc1a")
+define mon = Character("Monty", color="#3fa84a")
+define rox = Character("Roxy", color="#b45cff")
+define gbo = Character("Glamrock Bonnie", color="#3f8cff")
+define mn = Character("Moon", color="#6a70e0", what_prefix="{b}", what_suffix="{/b}")
+define sn = Character("Sun", color="#ffd36a", what_prefix="{b}", what_suffix="{/b}")
+define ecl = Character("Eclipse", color="#ffb46a", what_prefix="{b}", what_suffix="{/b}")
+define btr = Character("Burntrap", color="#d8641a", what_prefix="{b}", what_suffix="{/b}")
 
 ## ---------------------------------------------------------------- data
 init python:
@@ -131,6 +141,30 @@ default c6 = {"moltenfreddy": None, "scrapbaby": None, "lefty": None}   # None /
 default persistent.ch6_fixed = 0
 default persistent.ch6_salv_seen = False
 default persistent.ch6_howto_seen = False
+## Chapter 7. Repair stage per animatronic: 0 ruined, 1 shattered, 2 restored.
+default persistent.c7_howto_seen = False
+default c7_rep = {"freddy": 0, "chica": 0, "monty": 0, "roxy": 0, "bonnie": 0}
+default c7_bag = {"orange": 0, "yellow": 0, "green": 0, "purple": 0, "blue": 0}
+default c7_got = set()
+default c7_read = set()
+default c7_seen = set()
+default c7_signs = set()
+default c7_gens = set()
+default c7_partmap = {}
+default c7_unlocked = ["atrium"]
+default c7_curtain = False
+default c7_bonnie_found = False
+default c7_eclipse = False
+default c7_moon_lvl = 0
+default c7_moon_down = False
+default c7_moon_warned = False
+default c7_pos = None
+default c7_pos_room = None
+default c7_room = "atrium"
+default c7_who = "freddy"
+default c7_repair_key = "freddy"
+default c7_in_repair = False
+default c7_lore_id = "quake"
 
 default persistent.assist_mode = False
 default persistent.guard_name = None

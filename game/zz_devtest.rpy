@@ -326,3 +326,39 @@ label devtest_ch6_finale:
     call ch6_finale
     $ open("/tmp/devlog.txt", "a").write("finale done unlocked=%s\n" % persistent.chapter_unlocked)
     return
+
+
+## Chapter 7: a bot that teleports between goals (enemies off)
+label devtest_ch7_bot:
+    pause 0.3
+    python:
+        _autohit = True
+        _c7_bot = True
+        _c7_bot_foes = False
+        _c7_picks = 0
+        persistent.c7_howto_seen = True
+        guard_name = "Mike"
+        config.skipping = "fast"
+        _preferences.skip_unseen = True
+        open("/tmp/devlog.txt", "a").write("c7 bot start\n")
+    call chapter7_start
+    $ open("/tmp/devlog.txt", "a").write("c7 bot end unlocked=%s\n" % persistent.chapter_unlocked)
+    return
+
+## Chapter 7: one room with the enemies on (a screenshot and a caught test)
+label devtest_ch7_room:
+    pause 0.3
+    python:
+        guard_name = "Mike"
+        reset_chapter_state(7)
+        cols = ["orange", "orange", "yellow", "yellow", "green", "green", "purple", "purple"]
+        c7_partmap = dict(zip(RUIN_PART_SLOTS, cols))
+        c7_moon_lvl = 2
+        c7_unlocked = ["atrium", "raceway", "golf", "bowl", "kitchen"]
+        c7_eclipse = True
+        c7_rep["freddy"] = 2
+        c7_rep["chica"] = 2
+        c7_rep["monty"] = 2
+    $ _r = renpy.call_screen("ruin_room", "raceway")
+    $ open("/tmp/devlog.txt", "a").write("c7 room result %s\n" % (_r,))
+    return

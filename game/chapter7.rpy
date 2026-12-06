@@ -1,0 +1,589 @@
+## =============================================================================
+## Chapter 7 - The ruined Pizzaplex (Security Breach: Ruin)
+## Top-down stealth (ruin.rpy). Collect color-coded parts, read notes, repair at
+## the Parts & Service terminal. Failing a repair skill check is death.
+## All lore is from the canon games, except the Bonnie note, which says so.
+## =============================================================================
+
+init python:
+    ## notes that must be read to open the next room (the guided story)
+    C7_REQ = {
+        "atrium":  ["quake", "hostile", "stage", "malf", "child"],
+        "raceway": ["rox1", "rox2"],
+        "golf":    ["claws", "miss"],
+        "bowl":    ["under"],
+        "kitchen": ["fire", "chica"],
+        "daycare": [],
+    }
+    C7_TITLES = {"atrium": "The Atrium", "raceway": "Roxy Raceway", "golf": "Monty's Gator Golf", "bowl": "Bonnie Bowl",
+                 "kitchen": "Chica's Kitchen", "daycare": "Superstar Daycare", "sinkhole": "The Sinkhole"}
+    C7_PLAN = {
+        0: [("ARMS", 1, 1.0, 60), ("LEGS", 1, 1.1, 55)],
+        1: [("FACE", 2, 1.1, 52), ("FULL REPAIR", 3, 1.2, 48)],
+    }
+    C7_DEATH = {
+        "freddy": "He heard you. He always hears the stage lights.",
+        "chica": "She was following the smell of you.",
+        "monty": "Gators don't give up the hunt.",
+        "roxy": "Don't make noise near Roxy. She can't see you. She doesn't need to.",
+        "moon": "Moon doesn't need much light. Hide, or use the flashlight to buy a few seconds.",
+        "bonnie": "",
+    }
+
+    def c7_blocked(room):
+        ## Roxy Raceway and Bonnie Bowl are barricaded. Only Monty's claws open them.
+        return room in ("raceway", "bowl") and store.c7_rep["monty"] < 2
+
+    def c7_refresh_unlocks():
+        """returns the list of newly opened rooms (the story order lives here)"""
+        new = []
+        def op(r):
+            if r not in store.c7_unlocked:
+                store.c7_unlocked.append(r)
+                new.append(r)
+        if c7_room_left("atrium") == 0:
+            op("golf")
+        if c7_room_left("golf") == 0 and "golf" in store.c7_unlocked:
+            op("raceway")
+            op("bowl")
+        if c7_room_left("raceway") == 0 and c7_room_left("bowl") == 0 and "raceway" in store.c7_unlocked and "bowl" in store.c7_unlocked:
+            op("kitchen")
+        return new
+
+    def c7_room_left(room):
+        return len([n for n in C7_REQ.get(room, []) if n not in store.c7_read])
+
+    def c7_bot_pick():
+        ## dev only: choose the next room for the test bot
+        store._c7_picks = getattr(store, "_c7_picks", 0) + 1
+        if store._c7_picks > 60:
+            return None
+        if c7_sink_ready():
+            return "sinkhole"
+        if not store.c7_eclipse and store._c7_picks == 1:
+            return "daycare"
+        order = ["atrium", "golf", "raceway", "bowl", "kitchen", "daycare"]
+        for r in order:
+            if r != "daycare" and (r not in store.c7_unlocked or c7_blocked(r)):
+                continue
+            if c7_room_left(r) or c7_parts_left(r) or (r == "bowl" and len(store.c7_signs) < 3):
+                return r
+            if r == "daycare" and not store.c7_eclipse:
+                return r
+        for r in order:
+            if r in store.c7_unlocked and not c7_blocked(r) and any(ruin_can_repair(k) for k in RUIN_OWNER.values()):
+                return r
+        return None
+
+    def c7_all_restored():
+        return all(store.c7_rep[k] >= 2 for k in ("freddy", "chica", "monty", "roxy"))
+
+    def c7_sink_ready():
+        return c7_all_restored() and c7_room_left("kitchen") == 0
+
+    def c7_parts_left(room):
+        n = 0
+        d = RUIN_ROOMS[room]
+        for (slot, x, y) in d["parts"]:
+            if slot not in store.c7_got:
+                n += 1
+        if "alc" in d and store.c7_bonnie_found and d["alc"][0] not in store.c7_got:
+            n += 1
+        return n
+
+    ## id: (title, body, the guard's comment)
+    LORE = {
+        "quake": ("Newspaper, taped to a window",
+                  "MEGA PIZZAPLEX DAMAGED. A powerful earthquake struck overnight. The complex is closed until further notice. Staff are asked not to enter the lower levels.",
+                  "The date is smudged. The paper is yellow. Nobody has been in here for a long time."),
+        "hostile": ("Staff notice: ALL STAFF",
+                    "The Glamrock animatronics are no longer following their routines. Glamrock Freddy, Chica, Monty and Roxy are all damaged and hostile. They will not respond to staff. Do not approach. If one sees you, run and hide. If you hide in a locker, they lose you.",
+                    "That's the reason they walk the halls like that. They aren't guarding the place. They're looking for someone to hurt. I'll have to stay quiet."),
+        "stage": ("Maintenance memo: Parts and Service",
+                  "Parts and Service sits below the stage. The emergency lift terminals are wired into the blue safe rooms. A damaged animatronic can be rebuilt there if the right parts are brought in. Parts are color-coded by owner.",
+                  "Under the stage. So there's a way to fix them. If I can bring them back, maybe they stop hunting me."),
+        "malf": ("Stage log: Glamrock Freddy",
+                 "Freddy locked up mid-show. Lights on, band playing, and Freddy stopped dead in the middle of the song. After that he stopped answering the security desk. A child was inside the building after closing. Freddy took him to the lobby, against orders.",
+                 "A malfunction, and an animatronic that wouldn't take orders. That's the Freddy I've been hiding from. Not the one in the log."),
+        "child": ("Missing: Gregory",
+                  "A boy was locked in overnight. Security found nothing. A girl named Cassie left a message on the desk: 'He's still down there. Under the plex. I'm going after him.'",
+                  "A kid trapped in this place, and someone who went in after him. Either way, they went down. That's where I need to go, too."),
+        "rox1": ("Sign: Roxy Raceway",
+                 "SIGN UP TODAY AND BE A WINNER! NOBODY LIKES A LOSER.",
+                 "Somebody painted that on the wall, on a loop. It reads like a threat now."),
+        "rox2": ("Maintenance: S.T.A.F.F. bots",
+                 "Driver-assist S.T.A.F.F. bots keep being found beheaded on the track. Roxy takes it out on them when she loses. One headless bot sits on a yellow kart, still strapped in.",
+                 "Roxy's whole act was winning. When she lost, the bots paid for it. And now she can't see anything. She's listening for the next one."),
+        "claws": ("Monty Upgrade: MAINT LOG",
+                  "Montgomery's claw upgrades allow him to play the bass. After performances, he mostly uses them to cause damage.",
+                  "Claws he got right after Bonnie went missing. I'm going to keep that in my head."),
+        "miss": ("Missing: SECURITY REPORT",
+                 "12:24 AM: Glamrock Bonnie left his green room in Rockstar Row, heading east toward the atrium. 2:40 AM: entered the East Arcade. 4:12 AM: entered Monty Golf. No further sightings.",
+                 "He went east, then to the arcade, then here. And then nothing. Where does a seven-foot rabbit go?"),
+        "under": ("Message: The Understudy",
+                  "Parts and Service made the adjustments needed for Montgomery Gator to replace Glamrock Bonnie. Most Bonnie art has been removed from Bonnie Bowl. Children keep asking where he is.",
+                  "Three wet-floor bots, all parked facing the same curtain. Something about the lanes is wrong. Shut them off and see what they were guarding."),
+        "body": ("(this is only a theory) Bonnie's body",
+                 "(this is only a theory) The claws came after Bonnie was gone. His chest is clawed open and his head is smashed. Beside him lie corroded Staff Bot parts that are older than his own endoskeleton. This wasn't done by anything from this place. Something older. Something burned.",
+                 "Burntrap. Scraptrap. The thing I chased out of the pizzeria. That's a theory, nothing more. But those parts aren't from here."),
+        "fire": ("Incident report: the sublevels",
+                 "A fire in the sublevels beneath the plex. The remains of the old pizzeria burned. The sprinklers did not respond. The sinkhole is the last place anyone saw the flames.",
+                 "Gregory and Freddy burned the old pizzeria. Whoever stayed behind in it didn't leave."),
+        "chica": ("Kitchen log: Glamrock Chica",
+                  "Chica is covered in mouldy cheese and missing her left arm. Her voicebox is still working.",
+                  "Cheese on the floor, cheese on her. The kitchen has been closed for months, and she still circles it."),
+        "sun": ("Sun's plea",
+                "REBOOT US. I'm trapped in the nap. Moon won't let me out. Turn on the generators. The light hurts him. When he stands still, use the wrench on the back of his head.",
+                "The flashlight stuns him for a few seconds. The generators hold him still. The wrench ends it. That's the whole plan."),
+        "plush": ("Moon plush",
+                  "I never slept better than I did in the daycare.",
+                  "Someone left this behind. Someone who used to love this place."),
+    }
+
+label chapter7_start:
+    stop music fadeout 1.0
+    $ reset_chapter_state(7)
+    $ quick_menu = True
+    python:
+        cols = ["orange", "orange", "yellow", "yellow", "purple", "purple"]
+        renpy.random.shuffle(cols)
+        ## both of Monty's parts are always in places you can reach before he can open the barricades
+        early = ["a1", "g1", "d1", "d2"]
+        renpy.random.shuffle(early)
+        late = [x for x in RUIN_PART_SLOTS if x not in early[:2]]
+        store.c7_partmap = dict(zip(late, cols))
+        store.c7_partmap[early[0]] = "green"
+        store.c7_partmap[early[1]] = "green"
+        store.c7_rep = {"freddy": 0, "chica": 0, "monty": 0, "roxy": 0, "bonnie": 0}
+        store.c7_bag = {"orange": 0, "yellow": 0, "green": 0, "purple": 0, "blue": 0}
+        store.c7_got, store.c7_read, store.c7_seen, store.c7_signs, store.c7_gens = set(), set(), set(), set(), set()
+        store.c7_unlocked = ["atrium"]
+        store.c7_curtain = store.c7_bonnie_found = store.c7_eclipse = store.c7_moon_down = store.c7_moon_warned = False
+        store.c7_moon_lvl = 0
+        store.c7_pos = None
+    scene black
+    with dissolve
+    show text "{size=70}{b}CHAPTER 7{/b}{/size}\n{size=44}The Ruin{/size}" at truecenter
+    with dissolve
+    pause 2.0
+    hide text
+    with dissolve
+    "The Pizzaplex. The biggest place in town. Lots of rooms. Lots of places to hide."
+    "Scrap Baby was right. The prints from the parking lot don't lead anywhere else. They lead here."
+    "The front doors hang open. Glass is everywhere. The lights are out, but the building isn't dead. Something is moving inside."
+    g "He came in here. I can feel it."
+    "The first thing I see inside is Glamrock Freddy. He's standing in the atrium, walking in a slow circle. His eyes are bright. They are not looking for friends."
+    if not persistent.c7_howto_seen:
+        call screen ruin_howto
+        $ persistent.c7_howto_seen = True
+    jump c7_map
+
+
+label c7_map:
+    $ c7_pos = None
+    $ quick_menu = True
+    if config.developer and getattr(store, "_c7_bot", False):
+        $ c7_room = c7_bot_pick()
+        $ open("/tmp/devlog.txt", "a").write("pick %s bag=%s rep=%s parts=%s\n" % (c7_room, c7_bag, c7_rep, [c7_parts_left(r) for r in ("atrium","golf","raceway","bowl","kitchen","daycare")]))
+        if c7_room is None:
+            jump c7_bot_done
+        if c7_room == "sinkhole":
+            jump c7_sinkhole
+        jump c7_go
+    scene black
+    with dissolve
+    python:
+        _hint = ""
+        if c7_eclipse:
+            _bits = []
+            for _r in ("atrium", "raceway", "golf", "bowl", "kitchen", "daycare"):
+                if _r in c7_unlocked or _r == "daycare":
+                    _n = c7_parts_left(_r)
+                    if _n:
+                        _bits.append("%s: %d" % (C7_TITLES[_r], _n))
+            _hint = "Eclipse: parts left. " + (", ".join(_bits) if _bits else "none that I can see.")
+        elif c7_moon_lvl > 0:
+            _hint = "Moon is hunting you. The daycare may hold the answer."
+    if _hint:
+        "[_hint]"
+    menu:
+        "Where to?"
+        "The Atrium":
+            $ c7_room = "atrium"
+            jump c7_go
+        "Monty's Gator Golf" if "golf" in c7_unlocked:
+            $ c7_room = "golf"
+            jump c7_go
+        "Roxy Raceway" if "raceway" in c7_unlocked:
+            $ c7_room = "raceway"
+            jump c7_go
+        "Bonnie Bowl" if "bowl" in c7_unlocked:
+            $ c7_room = "bowl"
+            jump c7_go
+        "Chica's Kitchen" if "kitchen" in c7_unlocked:
+            $ c7_room = "kitchen"
+            jump c7_go
+        "Superstar Daycare":
+            $ c7_room = "daycare"
+            jump c7_go
+        "The Sinkhole" if c7_sink_ready():
+            jump c7_sinkhole
+
+
+label c7_go:
+    if c7_blocked(c7_room):
+        "A barricade of twisted shelving and steel blocks the way. I can't get through, and I can't cut it. Something with real strength would have to tear it open."
+        jump c7_map
+    if c7_room not in c7_seen:
+        $ c7_seen.add(c7_room)
+        $ renpy.call("c7_first_" + c7_room)
+    $ c7_pos = None
+    jump c7_play
+
+
+label c7_play:
+    $ quick_menu = False
+    $ _r = renpy.call_screen("ruin_room", c7_room)
+    $ quick_menu = True
+    if config.developer and getattr(store, "_c7_bot", False):
+        $ config.skipping = "fast"
+    if _r == "exit":
+        jump c7_map
+    if _r == "terminal":
+        call c7_terminal
+        jump c7_play
+    if _r == "curtain":
+        call c7_curtain_scene
+        jump c7_play
+    if _r == "moon_down":
+        "The second generator catches. Light slams down on the play structure. Moon locks up mid-lunge, arms in the air, glitching."
+        sn "...Now. The wrench. Back of the head. Please."
+        jump c7_play
+    if _r == "reboot":
+        jump c7_reboot
+    if isinstance(_r, tuple) and _r[0] == "lore":
+        $ c7_lore_id = _r[1]
+        call c7_note
+        jump c7_play
+    if isinstance(_r, tuple) and _r[0] == "caught":
+        $ c7_who = _r[1]
+        jump c7_death
+    jump c7_play
+
+
+label c7_note:
+    $ _t, _b, _c = LORE[c7_lore_id]
+    $ c7_read.add(c7_lore_id)
+    play sound "audio/chime.wav"
+    if config.developer and getattr(store, "_c7_bot", False):
+        $ open("/tmp/devlog.txt", "a").write("note %s\n" % c7_lore_id)
+    else:
+        call screen ruin_note(_t, _b, _c)
+    if c7_lore_id == "body":
+        if not c7_bonnie_found:
+            $ c7_bonnie_found = True
+            "Somewhere in the plex, panels that were never there slide open. I can feel it. Blue parts. Hidden in the Atrium, Roxy Raceway, Monty's Gator Golf and the Kitchen."
+    python:
+        _room = c7_room
+        _new = c7_refresh_unlocks()
+    if _new:
+        python:
+            _tn = ", ".join(C7_TITLES[r] for r in _new)
+        "That's everything I need from here. New places to look: [_tn]."
+        if "raceway" in _new and c7_rep["monty"] < 2:
+            "But Roxy Raceway and Bonnie Bowl are barricaded. Whatever tears through that, it has to be strong."
+    elif _room == "kitchen" and c7_room_left("kitchen") == 0 and not c7_all_restored():
+        "The trail ends in the sublevels. I'd better have everyone upstairs standing on their own feet before I go down."
+    return
+
+
+## --------------------------------------------------------------- first visits
+label c7_first_atrium:
+    scene black
+    with dissolve
+    "The Atrium. A glass ceiling that isn't glass anymore. Neon sign pieces on the floor."
+    g "Glamrock Freddy. Still on his feet. Still walking."
+    "I read the newspapers in the windows. I look for what happened, and for where he went."
+    "Somewhere on this floor there are parts. Orange for Freddy. Yellow for Chica. Green for Monty. Purple for Roxy."
+    "There's a blue room in the corner. A safe room, with a terminal. The door looks sturdy."
+    return
+
+label c7_first_raceway:
+    scene black
+    with dissolve
+    "Roxy Raceway. Tire tracks across the floor. Banners, mostly shredded."
+    "Glamrock Roxy's eyes are cracked. She can't see. She is listening."
+    g "Don't make a sound near her."
+    return
+
+label c7_first_golf:
+    scene black
+    with dissolve
+    "Monty's Gator Golf. Windmills snapped in half. The water in the hazards is black."
+    "Something in here keeps its claws sharp."
+    return
+
+label c7_first_bowl:
+    scene black
+    with dissolve
+    "Bonnie Bowl. Lanes glow dull blue. The shoe counter is empty. A curtain hangs at the end of the lanes, and there are three wet-floor bots standing guard."
+    g "The bot's yellow light keeps blinking. I don't think they're guarding the floor."
+    return
+
+label c7_first_kitchen:
+    scene black
+    with dissolve
+    "Chica's Kitchen. Mould on the walls. Cheese on the floor. It smells like old grease and old pizza."
+    "Something is humming a little tune in here, off key."
+    return
+
+label c7_first_daycare:
+    scene black
+    with dissolve
+    "Superstar Daycare. Slides, ball pits, a castle in the middle. The lights are dead."
+    "Then something grabs the rail above me and lunges."
+    mn "Nap time. You are awake."
+    "I get the flashlight up on instinct. The light hits his face. He flinches and hangs there, frozen."
+    "Another voice. Warmer. It comes out of the same mouth."
+    sn "...Wait. Please. Don't run."
+    sn "I'm trapped in the nap. He won't let me out. You can fix us."
+    sn "Turn on the generators. The light hurts him. When he's pinned, use the wrench on the back of my head."
+    g "Generators. Flashlight. Wrench. Got it."
+    mn "No more Sun."
+    "He's free again. He's coming."
+    return
+
+
+## --------------------------------------------------------------- the curtain
+label c7_curtain_scene:
+    $ c7_curtain = True
+    $ renpy.block_rollback()
+    "The third wet-floor bot shuts down with a long, low whine."
+    "The curtain at the end of the lanes shudders. Then it slides open."
+    "Behind it, a small room. A body, sitting against the wall."
+    "A seven-foot rabbit. Blue. His chest is clawed open. His head is smashed in. A bowling ball lies a few feet from him."
+    g "Bonnie."
+    "I walk up to him. I should look away, and I don't."
+    return
+
+
+## ------------------------------------------------------------ the Moon reboot
+label c7_reboot:
+    $ quick_menu = False
+    "Moon is standing in the middle of the play area. He isn't moving. He's glitching, over and over."
+    "I slide the wrench in at the back of his head."
+    play sound "audio/check_alert.wav"
+    $ _sc = renpy.call_screen("skill_check", who="Moon", part="REBOOT", hits=1, speed=1.0, zone=60, reverse=False, title=None)
+    $ quick_menu = True
+    if config.developer and getattr(store, "_autohit", False):
+        $ open("/tmp/devlog.txt", "a").write("moon reboot %s\n" % _sc)
+        $ config.skipping = "fast"
+    if _sc == "fail":
+        $ c7_who = "moon"
+        jump c7_death
+    play sound "audio/shock.wav"
+    scene black
+    with flash
+    "The lights flicker. Two voices, one voice. Then neither."
+    scene black
+    ecl "Happy Birthday!"
+    ecl "Warning, warning. Safety mode active."
+    ecl "Hello, friend. I will be watching the halls with you. If I see something, I'll tell you. And if something has you, I'll try to pull you back."
+    $ c7_eclipse = True
+    $ c7_moon_lvl = 0
+    $ c7_moon_down = False
+    "Eclipse is with me now. He'll point me toward parts, and once per repair he can pull me back from a mistake."
+    "Moon is gone. For good."
+    jump c7_map
+
+
+## ------------------------------------------------------------ the terminal
+label c7_terminal:
+    scene black
+    with dissolve
+    if "stage" not in c7_read:
+        "A terminal glows blue in the corner of the safe room. Most of the screen is static. 'SERVICE LIFT OFFLINE.'"
+        "Maybe somewhere in this building there's a note that says how it works."
+        return
+    python:
+        _items = []
+        for _k in ("freddy", "chica", "monty", "roxy", "bonnie"):
+            if _k == "bonnie" and not c7_bonnie_found:
+                continue
+            _st = ["ruined", "shattered", "restored"][c7_rep[_k]]
+            _items.append(("%s (%s)" % (RUIN_NAMES[_k], _st), _k))
+        _items.append(("Leave the terminal", None))
+    "Parts and Service. The door seals. Nothing gets in here."
+    "A repair is fatal if it goes wrong. Save first."
+    jump c7_terminal_pick
+
+
+label c7_terminal_pick:
+    if config.developer and getattr(store, "_c7_bot", False):
+        $ _pick = ([k for (_l, k) in _items if k and ruin_can_repair(k)] + [None])[0]
+        $ config.skipping = "fast"
+    else:
+        $ _pick = renpy.display_menu([("Which one?", None)] + _items)
+    if _pick is None:
+        return
+    $ _need = ruin_need(_pick)
+    $ _have = c7_bag[[c for c, o in RUIN_OWNER.items() if o == _pick][0]]
+    if c7_rep[_pick] >= 2:
+        $ _nm = RUIN_NAMES[_pick]
+        "[_nm] is already restored."
+        jump c7_terminal_pick
+    if _have < _need:
+        $ _short = _need - _have
+        if _short == 1:
+            "Insufficient parts, 1 part needed."
+        else:
+            "Insufficient parts, [_short] parts needed."
+        jump c7_terminal_pick
+    $ c7_repair_key = _pick
+    call c7_repair
+    return
+
+
+label c7_repair:
+    $ _k = c7_repair_key
+    $ _stage = c7_rep[_k]
+    $ _plan = C7_PLAN[_stage]
+    $ _col = [c for c, o in RUIN_OWNER.items() if o == _k][0]
+    $ _spare = bool(c7_eclipse)
+    $ _i = 0
+    $ _name = RUIN_NAMES[_k]
+    "[_name] is on the table. Screws, plates, wires. I have to be careful."
+    while _i < len(_plan):
+        $ _part, _h, _sp, _z = _plan[_i]
+        $ _sp = _sp + (0.1 if _k == "roxy" else 0) + (0.1 if _k == "bonnie" else 0)
+        $ quick_menu = False
+        play sound "audio/check_alert.wav"
+        $ _sc = renpy.call_screen("skill_check", who=_name, part=_part, hits=_h, speed=_sp, zone=_z, reverse=False, title=None)
+        $ quick_menu = True
+        if config.developer and getattr(store, "_autohit", False):
+            $ open("/tmp/devlog.txt", "a").write("c7 %s %s %s\n" % (_k, _part, _sc))
+            $ config.skipping = "fast"
+        if _sc == "fail":
+            if _spare:
+                $ _spare = False
+                play sound "audio/shock.wav"
+                ecl "Mistake detected. Safety mode. Try again."
+            else:
+                $ c7_who = _k
+                $ c7_in_repair = True
+                jump c7_death
+        else:
+            $ _i += 1
+    python:
+        c7_bag[_col] -= ruin_need(_k)
+        c7_rep[_k] += 1
+        if not c7_eclipse:
+            c7_moon_lvl += 1
+    play sound "audio/chime.wav"
+    if c7_rep[_k] == 1:
+        "[_name] sits up, shattered. A body held together with plates and wire, slow and half-blind, but moving."
+    else:
+        "[_name] is whole again. The eyes are steady. They look at me and then at the door. They aren't hunting me anymore."
+    call c7_repair_line
+    if c7_rep[_k] == 2:
+        call c7_ability_line
+    if c7_moon_lvl > 0 and not c7_eclipse:
+        if not c7_moon_warned:
+            $ c7_moon_warned = True
+            "The lights in the hall flicker. Something on the ceiling whines, then goes silent."
+            "I don't know what it is. But every repair I make seems to wake something else. It's looking for me."
+            "Sun said something about a daycare. Maybe the answer is there."
+        else:
+            "Moon is awake again. He's faster. He's closer."
+    return
+
+
+label c7_ability_line:
+    if c7_repair_key == "freddy":
+        gfr "If something is after you, press the button on my chest. Climb in. I'll hold the door for ten seconds."
+        "(Glamrock Freddy can store you in his chest. For 10 seconds, nothing can catch you. Press Q, or the CHEST button.)"
+    elif c7_repair_key == "chica":
+        gch "I can still sing. Loud. If something gets too close, I can make it stop."
+        "(Glamrock Chica's voice stuns whatever is close by. Press C, or the VOICE button.)"
+    elif c7_repair_key == "monty":
+        mon "These claws were never for the guitar. Let me show you."
+        "(Monty's claws can break barricades. Roxy Raceway and Bonnie Bowl are open.)"
+    elif c7_repair_key == "roxy":
+        rox "I can't see you. But I can see everything else. Parts, wires, all of it. Even through walls."
+        "(Roxy's x-ray shows every part in a room.)"
+    return
+
+
+label c7_repair_line:
+    python:
+        _lines = {
+            ("freddy", 1): ("gfr", "...Hello? Where is everyone? Where's Gregory?"),
+            ("freddy", 2): ("gfr", "I remember. Thank you. I'm ready."),
+            ("chica", 1): ("gch", "I can smell... cheese. Is that me?"),
+            ("chica", 2): ("gch", "Let's eat! ...Oh. I'm sorry. I got carried away."),
+            ("monty", 1): ("mon", "Who's there? Is that a... a fan?"),
+            ("monty", 2): ("mon", "I never meant to scratch anyone, you know."),
+            ("roxy", 1): ("rox", "Who's there? Nobody likes a loser."),
+            ("roxy", 2): ("rox", "I can't see. But I can hear you. You're not so bad."),
+            ("bonnie", 1): ("gbo", "...Gone. I was gone. Who put me here?"),
+            ("bonnie", 2): ("gbo", "Something came out of the dark. Something burned. I'll help you stop it."),
+        }
+        _who, _txt = _lines[(c7_repair_key, c7_rep[c7_repair_key])]
+    $ renpy.say(globals()[_who], _txt)
+    return
+
+
+## ------------------------------------------------------------------ death
+label c7_death:
+    $ quick_menu = True
+    window hide
+    stop music
+    play sound "audio/jumpscare.wav"
+    scene black
+    show redflash at flicker
+    pause 1.0
+    scene black
+    with Dissolve(0.6)
+    if getattr(store, "c7_in_repair", False):
+        $ c7_in_repair = False
+        $ _who = RUIN_NAMES[c7_who]
+        $ _res = renpy.call_screen("ruin_death", "The repair on %s slipped." % _who, "Parts and Service is quiet. The parts are still in your bag.")
+        $ c7_pos = None
+        jump c7_play
+    $ _who = RUIN_NAMES[c7_who]
+    $ _res = renpy.call_screen("ruin_death", "%s got you." % _who, C7_DEATH.get(c7_who, ""))
+    $ c7_pos = None
+    jump c7_play
+
+
+## ------------------------------------------------------------------ the end
+label c7_sinkhole:
+    $ quick_menu = True
+    stop music fadeout 1.0
+    scene black
+    with slowfade
+    "Everyone I fixed is standing behind me. Freddy. Chica. Monty. Roxy."
+    if c7_rep["bonnie"] >= 2:
+        "And Bonnie, too, rabbit ears held high."
+    "The floor ends at a ring of broken concrete and twisted rebar. Below it the sinkhole opens like a mouth, and at the bottom there are black timbers, ash, and the shape of a burned pizzeria."
+    "The air is hot. It smells of old smoke."
+    g "He's down there."
+    "Something moves in the ash. Something tall, with a jaw that clicks, with burned fur hanging in strips."
+    btr "...You."
+    btr "I knew you'd follow."
+    btr "You brought them with you? They can't fix this."
+    g "We'll see."
+    "He lifts his head. The embers in his eyes flare."
+    scene black
+    with hpunch
+    $ persistent.endings.add("ch7_sinkhole")
+    $ persistent.chapter_unlocked = max(persistent.chapter_unlocked, 7)
+    show text "{size=70}{b}TO BE CONTINUED{/b}{/size}\n{size=36}The final battle is not written yet.{/size}" at truecenter
+    with dissolve
+    pause
+    return
+
+
+label c7_bot_done:
+    $ open("/tmp/devlog.txt", "a").write("c7 done rep=%s bag=%s unlocked=%s eclipse=%s moon=%s picks=%s\n" % (c7_rep, c7_bag, c7_unlocked, c7_eclipse, c7_moon_lvl, _c7_picks))
+    return

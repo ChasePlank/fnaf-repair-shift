@@ -7,7 +7,7 @@
 ##   Chapter 4 — The Nightmare (FNAF 4). Real time. Wake up in the elevator.
 ##   Chapter 5 — Sister Location. Four repairs, then Ennard. Sends you to Ch6.
 ##   Chapter 6 — Freddy Fazbear's Pizzeria (FNAF 6). Days repair, nights real time. Not the last chapter.
-##   Chapter 7 — Freddy Fazbear's Mega Pizzaplex (Security Breach). The final chapter. Stub for now.
+##   Chapter 7 — Freddy Fazbear's Mega Pizzaplex (Security Breach: Ruin). Top-down stealth. See chapter7.rpy and ruin.rpy.
 ## Finishing a chapter raises persistent.chapter_unlocked.
 ## =============================================================================
 
@@ -19,7 +19,7 @@ init python:
         {"num": 4, "title": "The Nightmare", "sub": "Five nights. Survive until 6 AM", "label": "chapter4_start"},
         {"num": 5, "title": "Sister Location", "sub": "Rebuild the scooped. Then trap Ennard", "label": "chapter5_start"},
         {"num": 6, "title": "Freddy Fazbear's Pizzeria", "sub": "The new pizzeria", "label": "chapter6_start"},
-        {"num": 7, "title": "The Pizzaplex", "sub": "The final chapter (Security Breach)", "label": "chapter7_start"},
+        {"num": 7, "title": "The Pizzaplex", "sub": "The ruin. Sneak, repair, find Burntrap (Security Breach: Ruin)", "label": "chapter7_start"},
     ]
 
     def reset_chapter_state(num):
@@ -50,12 +50,3 @@ screen chapter_select():
                         spacing 4
                         text ("CHAPTER %d — %s" % (c["num"], c["title"])) size 40 bold True color ("#eeeeee" if unlocked else "#555")
                         text (c["sub"] if unlocked else "Locked — finish the previous chapter") size 26 color ("#c8102e" if unlocked else "#444")
-
-
-label chapter7_start:
-    scene black
-    with dissolve
-    show text "{size=70}{b}CHAPTER 7{/b}{/size}\n{size=44}Freddy Fazbear's Mega Pizzaplex{/size}\n\n{size=36}The final chapter. Coming soon.{/size}" at truecenter
-    with dissolve
-    pause
-    return

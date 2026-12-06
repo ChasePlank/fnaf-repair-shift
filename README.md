@@ -11,7 +11,7 @@ A FNAF fan visual novel built in [Ren'Py](https://www.renpy.org/) 8.3.7. You're 
 - **Chapter 4 (FNAF 4): playable.** Real-time nightmare survival, 5 nights × 5 minutes, with Retry Night on death.
 - **Chapter 5 (Sister Location): playable.** Rebuild Baby, Funtime Freddy, Funtime Foxy and Ballora with timed choices and four checks each, then trap Ennard in the Scooping Room.
 - **Chapter 6 (Pizzeria): playable.** Work and repair by day, survive real-time nights with Scraptrap, and salvage Molten Freddy, Scrap Baby and Lefty. The final battle is planned. See [docs/DESIGN.md](docs/DESIGN.md).
-- **Chapter 7 (The Ruin): playable up to the Sinkhole.** Top-down stealth, ten rooms, 16 color-coded parts, two-stage repairs (ruined, shattered, restored), about 50 lore notes, Moon and Eclipse. The final fight is not written yet. See [docs/DESIGN.md](docs/DESIGN.md).
+- **Chapter 7 (The Ruin): the final chapter.** Top-down stealth, ten rooms, 16 color-coded parts, two-stage repairs (ruined, shattered, restored), about 50 lore notes, Moon and Eclipse, the Burntrap finale and rolling credits. Edit `game/credits.rpy` to add artists. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Playing
 | Platform | How |

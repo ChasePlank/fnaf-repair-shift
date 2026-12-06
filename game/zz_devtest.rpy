@@ -362,3 +362,9 @@ label devtest_ch7_room:
     $ _r = renpy.call_screen("ruin_room", "raceway")
     $ open("/tmp/devlog.txt", "a").write("c7 room result %s\n" % (_r,))
     return
+
+label devtest_credits:
+    pause 0.3
+    $ renpy.call_screen('credits_roll')
+    $ open('/tmp/devlog.txt','a').write('credits done\n')
+    return

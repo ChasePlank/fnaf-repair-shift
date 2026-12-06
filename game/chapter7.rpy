@@ -767,7 +767,7 @@ label c7_computer_loop:
             if c7_eclipse:
                 ecl "{b}Error. He is in. He is...{/b}"
                 "The static closes over Eclipse. His light goes out. The ceiling goes dark."
-                "Then a second pair of eyes opens in the dark. Blue and sharp. Moon."
+                "Then the same body wakes in the dark, with blue eyes, sharp and hungry. Eclipse and Moon were always one. For a few seconds, Moon is who I'm looking at."
                 $ c7_fin_moon_total = 10.0 + 8.0 * c7_fin_fails
                 $ c7_fin_moon_t = c7_fin_moon_total
                 if c7_fin_fails > 1:
@@ -801,8 +801,8 @@ label c7_computer_loop:
 label c7_eclipse_back:
     $ quick_menu = True
     stop sound
-    "The blue eyes flicker and go out. A warm orange light comes on above me."
-    ecl "...Back. I am sorry. He is still pushing. Try again."
+    "The blue eyes flicker and go out. A warm orange light comes on in the same face."
+    ecl "...Back. I am sorry. That was me, too. He is still pushing. Try again."
     "I go back to the console."
     $ c7_pos = None
     $ c7_pos_room = None
@@ -870,9 +870,12 @@ label c7_hack_stopped:
     $ persistent.endings.add("ch7_sinkhole")
     $ persistent.endings.add("ch7_burntrap")
     $ persistent.chapter_unlocked = max(persistent.chapter_unlocked, 7)
-    show text "{size=70}{b}END OF CHAPTER 7{/b}{/size}\n{size=36}Burntrap is gone. This isn't the last chapter.{/size}" at truecenter
+    $ persistent.endings.add("game_complete")
+    show text "{size=80}{b}THE END{/b}{/size}\n{size=36}Burntrap is gone. The Pizzaplex is quiet.{/size}" at truecenter
     with dissolve
     pause
+    hide text
+    call show_credits
     return
 
 

@@ -6,8 +6,8 @@
 ##   Chapter 3 — Fazbear's Fright (FNAF 3). Phantoms, then Springtrap. Sends you to Ch4.
 ##   Chapter 4 — The Nightmare (FNAF 4). Real time. Wake up in the elevator.
 ##   Chapter 5 — Sister Location. Four repairs, then Ennard. Sends you to Ch6.
-##   Chapter 6 — Freddy Fazbear's Pizzeria (FNAF 6). Days repair, nights real time. Not the last chapter.
-##   Chapter 7 — Freddy Fazbear's Mega Pizzaplex (Security Breach: Ruin). Top-down stealth. See chapter7.rpy and ruin.rpy.
+##   Chapter 6 — Freddy Fazbear's Pizzeria (FNAF 6). Days repair, nights real time.
+##   Chapter 7 — Freddy Fazbear's Mega Pizzaplex (Security Breach: Ruin). Top-down stealth. The final chapter, then the rolling credits (credits.rpy).
 ## Finishing a chapter raises persistent.chapter_unlocked.
 ## =============================================================================
 

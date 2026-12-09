@@ -1,5 +1,5 @@
 ## =============================================================================
-## Five Nights: Repair Shift — main flow
+## Fazbear Afterhours — main flow
 ## A non-commercial FNAF fan game. FNAF and its characters belong to
 ## Scott Cawthon. Made for fun, not for sale.
 ## =============================================================================

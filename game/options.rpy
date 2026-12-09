@@ -14,7 +14,7 @@
 ##
 ## The _() surrounding the string marks it as eligible for translation.
 
-define config.name = _("Five Nights: Repair Shift")
+define config.name = _("Fazbear Afterhours")
 
 
 ## Determines if the title given above is shown on the main menu
@@ -31,7 +31,9 @@ define config.version = "1.0"
 ## Text that is placed on the game's about screen. Place the text between
 ## the triple-quotes, and leave a blank line between paragraphs.
 
-define gui.about = _p("""
+define gui.about = _p("""A Five Nights at Freddy's fan game, set after the time of the original games.
+
+Unofficial. Not affiliated with or endorsed by Scott Cawthon or Steel Wool Studios. Made for fun, not for profit.
 """)
 
 

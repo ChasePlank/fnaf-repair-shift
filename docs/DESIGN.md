@@ -1,4 +1,4 @@
-# Five Nights: Repair Shift — Design Doc
+# Fazbear Afterhours — Design Doc
 
 A non-commercial FNAF fan visual novel made in Ren'Py. The player is a night guard who repairs broken animatronics, one per night. Each FNAF game is its own chapter. Five Nights at Freddy's and its characters belong to Scott Cawthon. This project is for fun, not for sale.
 

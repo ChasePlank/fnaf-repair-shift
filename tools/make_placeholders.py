@@ -1,4 +1,4 @@
-"""Generates placeholder art and audio for Five Nights: Repair Shift.
+"""Generates placeholder art and audio for Fazbear Afterhours.
 
 Run from the repo root:  python3 tools/make_placeholders.py
 Replace any file in game/images or game/audio with real art/sound using the

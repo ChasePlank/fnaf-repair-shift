@@ -1,6 +1,8 @@
-# Five Nights: Repair Shift
+# Fazbear Afterhours
 
 A FNAF fan visual novel built in [Ren'Py](https://www.renpy.org/) 8.3.7. You're a night guard who finds the first pizzeria and repairs its broken animatronics, one per night. Each repair has three timing-based skill checks. Fail one and you die, so save often.
+
+_Set after the time of the original games. An unofficial, non-commercial Five Nights at Freddy's fan game, not affiliated with Scott Cawthon or Steel Wool Studios._
 
 > Non-commercial fan game. Five Nights at Freddy's and all related characters belong to Scott Cawthon. Not affiliated with or endorsed by Scott Games or Steel Wool.
 
@@ -30,7 +32,7 @@ Android signing uses repo secrets `ANDROID_KEYSTORE_B64` and `BUNDLE_KEYSTORE_B6
 ### Local
 1. Install the [Ren'Py 8.3.7 SDK](https://www.renpy.org/latest.html).
 2. Open the Ren'Py launcher → Preferences → Projects Directory → choose the folder that contains this repo.
-3. Select **Five Nights: Repair Shift** → Launch Project.
+3. Select **Fazbear Afterhours** → Launch Project.
 
 ### iOS (native)
 Needs macOS + Xcode. In the Ren'Py launcher: iOS → Install the iOS toolkit → Create Xcode Project → open it in Xcode and run on your device. Installing to your own phone with a free Apple ID works for 7 days at a time. Sideloading long-term needs a $99/year Apple Developer account.

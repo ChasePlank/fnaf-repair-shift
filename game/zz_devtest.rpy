@@ -373,3 +373,4 @@ label devtest_inv:
     $ persistent.explore_found = set(["ch1_tapes","ch1_cupcake","ch3_spring","ch7_glam"])
     call screen explore_inventory
     return
+

@@ -7,6 +7,8 @@ init python:
         ("FIVE NIGHTS: REPAIR SHIFT", ["A fan-made visual novel"]),
         ("Game Design and Story", ["ChasePlank"]),
         ("Programming", ["ChasePlank"]),
+        ("Original Characters and Designs", ["Scott Cawthon", "Five Nights at Freddy's series", "",
+                                             "Steel Wool Studios", "Help Wanted, Security Breach and Ruin"]),
         ("Art", ["Placeholder art in this build", "Artists will be credited here"]),
         ("Music and Sound", ["Placeholder sounds in this build"]),
         ("Voices", []),

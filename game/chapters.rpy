@@ -7,7 +7,8 @@
 ##   Chapter 4 — The Nightmare (FNAF 4). Real time. Wake up in the elevator.
 ##   Chapter 5 — Sister Location. Four repairs, then Ennard. Sends you to Ch6.
 ##   Chapter 6 — Freddy Fazbear's Pizzeria (FNAF 6). Days repair, nights real time.
-##   Chapter 7 — Freddy Fazbear's Mega Pizzaplex (Security Breach: Ruin). Top-down stealth. The final chapter, then the rolling credits (credits.rpy).
+##   Chapter 7 — Freddy Fazbear's Mega Pizzaplex (Security Breach: Ruin). Top-down stealth. Leads into Chapter 8.
+##   Chapter 8 — Security Breach. Freddy's memory of the night Gregory was locked in. The final chapter, then the rolling credits (credits.rpy).
 ## Finishing a chapter raises persistent.chapter_unlocked.
 ## =============================================================================
 
@@ -20,6 +21,7 @@ init python:
         {"num": 5, "title": "Sister Location", "sub": "Rebuild the scooped. Then trap Ennard", "label": "chapter5_start"},
         {"num": 6, "title": "Freddy Fazbear's Pizzeria", "sub": "The new pizzeria", "label": "chapter6_start"},
         {"num": 7, "title": "The Pizzaplex", "sub": "The ruin. Sneak, repair, find Burntrap (Security Breach: Ruin)", "label": "chapter7_start"},
+        {"num": 8, "title": "Security Breach", "sub": "Freddy's memory. The last night in the Pizzaplex", "label": "chapter8_start"},
     ]
 
     def reset_chapter_state(num):

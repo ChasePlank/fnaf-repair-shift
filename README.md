@@ -13,7 +13,8 @@ _Set after the time of the original games. An unofficial, non-commercial Five Ni
 - **Chapter 4 (FNAF 4): playable.** Real-time nightmare survival, 5 nights × 5 minutes, with Retry Night on death.
 - **Chapter 5 (Sister Location): playable.** Rebuild Baby, Funtime Freddy, Funtime Foxy and Ballora with timed choices and four checks each, then trap Ennard in the Scooping Room.
 - **Chapter 6 (Pizzeria): playable.** Work and repair by day, survive real-time nights with Scraptrap, and salvage Molten Freddy, Scrap Baby and Lefty. The final battle is planned. See [docs/DESIGN.md](docs/DESIGN.md).
-- **Chapter 7 (The Ruin): the final chapter.** Top-down stealth, ten rooms, 16 color-coded parts, two-stage repairs (ruined, shattered, restored), about 50 lore notes, Moon and Eclipse, the Burntrap finale and rolling credits. Edit `game/credits.rpy` to add artists. See [docs/DESIGN.md](docs/DESIGN.md).
+- **Chapter 7 (The Ruin): playable.** Top-down stealth, ten rooms, 16 color-coded parts, two-stage repairs (ruined, shattered, restored), about 50 lore notes, Moon and Eclipse, and the Burntrap finale. It leads into Chapter 8.
+- **Chapter 8 (Security Breach): the final chapter.** Freddy's memory of the night Gregory was locked in the Pizzaplex: Sun and Moon, Chica, Roxy and Monty hunts, three repair skill checks on Freddy, Vanessa, a fire in the old pizzeria, then the rolling credits. Edit `game/credits.rpy` to add artists. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Playing
 | Platform | How |

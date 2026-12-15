@@ -1123,7 +1123,7 @@ init python:
           ("ch6_scraps", "The back alley", L, "The Salvages",
            "Between nights, the player salvages old animatronics from the back alley: Molten Freddy, Scrap Baby, and Lefty. In the Completion ending, Henry reveals that the pizzeria was a trap."),
           ("ch6_henry", "The vent room", L, "Henry's Plan",
-           "In the Completion ending, Henry sets the pizzeria on fire with the animatronics inside. He says the souls have never found rest, and that he has gathered them all in one place so it can finally happen."),
+           "In the Completion ending, Henry sets the pizzeria on fire with the animatronics inside. He says the souls have never found rest, and that he has gathered them all in one place so it can finally happen. Scraptrap, who is William Afton in the Springtrap suit's scrap form, has his own line in the game: if he kills you, he says he always comes back. It echoes the same line from Springtrap in the third game."),
           ("ch6_cert", "The manager's desk", P, "Certificate of Completion",
            "The certificate you get for finishing the game. It comes after the fire and the slideshow."),
           ("ch6_tape", "The cassette player", P, "Cassette Tape",

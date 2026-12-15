@@ -1049,7 +1049,7 @@ label c7_finish:
 
 
 ## ---------------------------------------------------------------- explore
-## Each location has five finds: three lore drops and two prizes. They are cross-checked
+## Each location has five finds: three lore drops and two prizes, plus hidden notes (hidden_notes.rpy). They are cross-checked
 ## against the FNAF wiki. Anything that is only a fan theory carries the theory tag.
 default persistent.explore_found = set()
 
@@ -1123,7 +1123,7 @@ init python:
           ("ch6_scraps", "The back alley", L, "The Salvages",
            "Between nights, the player salvages old animatronics from the back alley: Molten Freddy, Scrap Baby, and Lefty. In the Completion ending, Henry reveals that the pizzeria was a trap."),
           ("ch6_henry", "The vent room", L, "Henry's Plan",
-           "In the Completion ending, Henry burns the pizzeria with the animatronics inside. He tells the souls to rest and tells William Afton that the darkest pit of hell has opened for him. Scraptrap's line in the game is 'I always come back'."),
+           "In the Completion ending, Henry sets the pizzeria on fire with the animatronics inside. He says the souls have never found rest, and that he has gathered them all in one place so it can finally happen."),
           ("ch6_cert", "The manager's desk", P, "Certificate of Completion",
            "The certificate you get for finishing the game. It comes after the fire and the slideshow."),
           ("ch6_tape", "The cassette player", P, "Cassette Tape",
@@ -1133,7 +1133,7 @@ init python:
          [("ch7_plex", "The atrium", L, "The Mega Pizzaplex",
            "Freddy Fazbear's Mega Pizzaplex is the huge entertainment complex of Security Breach. It has a daycare, a raceway, a bowl, a Fazer Blast arcade, and more. It's run by Fazbear Entertainment."),
           ("ch7_glam", "The main stage", L, "The Glamrocks",
-           "The Glamrocks are the Pizzaplex band: Glamrock Freddy, Glamrock Chica, Montgomery Gator, and Roxanne Wolf. Glamrock Bonnie was part of the group, and in the series Monty took over on bass."),
+           "The Glamrocks are the Pizzaplex band: Glamrock Freddy, Glamrock Chica, Montgomery Gator, and Roxanne Wolf. A Glamrock Bonnie is implied to have been the band's original bassist, before Monty replaced him."),
           ("ch7_day", "The Daycare", L, "The Daycare Attendant",
            "The Daycare Attendant has two modes, Sun for the day and Moon for the night. Sun and Moon are the same animatronic. Eclipse is the third form, found in Security Breach: Ruin."),
           ("ch7_token", "The arcade", P, "Faz-Token",
@@ -1191,8 +1191,8 @@ label c7_explore:
     "I'm standing at the entrance, with every location open in front of me. Everything is bright, whole and quiet."
     label c7_explore_menu:
     python:
-        _items = [("%s  [%d/%d]" % (e[1], explore_count(e[0]), len(e[3])), e[0]) for e in EXPLORE]
-        _items += [("Open inventory  [%d/%d]" % (explore_count(), explore_total()), "inv"), ("That's enough for now", None)]
+        _items = [("%s  (%d/%d)" % (e[1], explore_count(e[0]), len(e[3])), e[0]) for e in EXPLORE]
+        _items += [("Open inventory  (%d/%d)" % (explore_count(), explore_total()), "inv"), ("That's enough for now", None)]
         _loc = renpy.display_menu(_items)
     if _loc == "inv":
         call screen explore_inventory
@@ -1204,9 +1204,15 @@ label c7_explore:
         renpy.say(None, _e[2])
     label c7_explore_spots:
     python:
-        _items = [("%s%s" % (i[1], "  (found)" if i[0] in persistent.explore_found else ""), i[0]) for i in _e[3]]
+        ## hidden notes only show once found. "Search carefully" turns up the next one.
+        _hid = [i for i in _e[3] if i[2] == "Hidden note" and i[0] not in persistent.explore_found]
+        _items = [("%s%s" % (i[1], "  (found)" if i[0] in persistent.explore_found else ""), i[0]) for i in _e[3] if i[2] != "Hidden note" or i[0] in persistent.explore_found]
+        if _hid:
+            _items += [("Search carefully  (%d hidden left)" % len(_hid), "__search")]
         _items += [("Go back to the entrance", None)]
         _pick = renpy.display_menu(_items)
+        if _pick == "__search":
+            _pick = _hid[0][0]
     if _pick is None:
         jump c7_explore_menu
     python:

@@ -60,3 +60,6 @@ Each `call skill_check(who, part, hits=, speed=, zone=, reverse=)` in the route 
 - `speed` — needle speed multiplier (1.0 = 220°/s)
 - `zone` — zone width in degrees (shrinks 8% per hit)
 - `reverse` — alternate the needle direction every other hit
+
+## Explore mode: hidden notes
+Every chapter has hidden lore notes in Explore (`game/hidden_notes.rpy`). Pick "Search carefully" in a location to find them one at a time. They are written from the FNAF wiki and other write-ups of the games. Anything that is only a fan theory, including who broke Glamrock Bonnie, starts with "(this is only a theory)".

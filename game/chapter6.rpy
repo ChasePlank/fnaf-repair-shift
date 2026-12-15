@@ -486,6 +486,8 @@ label ch6_death:
 
 
 ## ------------------------------------------------------------------- END
+define hen = Character("Henry", color="#d9c27a", what_prefix="{i}", what_suffix="{/i}")
+
 label ch6_finale:
     stop music fadeout 1.0
     $ quick_menu = True
@@ -539,6 +541,19 @@ label ch6_finale:
     "I look at them. Molten Freddy. Lefty. The gang. The band."
     g "Thank you. All of you."
     "Nobody says anything. Lefty tips his head toward the door."
+    scene bg pz_office
+    with dissolve
+    "Back at my desk, a click. A cassette player I don't remember seeing, with a tape I never put in. The label is handwritten: the last one."
+    play sound "audio/select.mp3"
+    hen "Hello. If you're hearing this, the work is done, and I owe you more than I can put into words."
+    hen "I lost my daughter a very long time ago. For years I thought grief was the only thing of hers I had left."
+    hen "Then I learned she wasn't the only one. Children who never got to go home, still held in machines that were built to make people smile."
+    hen "I tried patience, and then I tried being clever. Neither of them worked on its own."
+    hen "You did it the way it should be done. One repair at a time, with your own hands, without asking for anything back."
+    hen "Some things can't be fixed with fire or force. They need someone to sit with them and put the pieces back together."
+    hen "When you leave this place, don't carry all of it with you. Rest. You've earned it more than anyone."
+    hen "And if you ever meet a child who is afraid of the dark, tell them it ends in the morning. It always does."
+    "The tape clicks off. The room is quiet. In the back, the band starts up, softly, as if they're afraid to wake someone."
     $ persistent.endings.add("ch6_survived")
     $ persistent.endings.add("ch6_all")
     $ persistent.endings.add("ch6_confronted")

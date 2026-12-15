@@ -1026,24 +1026,26 @@ label c7_finish:
     with dissolve
     $ persistent.endings.add("ch7_sinkhole")
     $ persistent.endings.add("ch7_burntrap")
-    $ persistent.chapter_unlocked = max(persistent.chapter_unlocked, 8)
+    $ persistent.chapter_unlocked = max(persistent.chapter_unlocked, 7)
+    $ persistent.endings.add("game_complete")
     $ _ending = c7_ending_kind()
     $ persistent.endings.add("ch7_" + _ending)
     $ _note = "Burntrap is gone. The Pizzaplex is quiet."
     if _ending == "secret":
         $ _note = "Everyone came home."
         $ persistent.endings.add("ch7_explore")
-    show text "{size=80}{b}CHAPTER 7 COMPLETE{/b}{/size}\n{size=40}[_ending!u] ENDING{/size}\n{size=32}[_note]{/size}" at truecenter
+    show text "{size=80}{b}THE END{/b}{/size}\n{size=40}[_ending!u] ENDING{/size}\n{size=32}[_note]{/size}" at truecenter
     with dissolve
-    pause 3.0
+    if _ending == "secret":
+        menu:
+            "Continue":
+                hide text
+                jump c7_explore
+    else:
+        pause
     hide text
-    show text "{size=60}{b}NEXT: SECURITY BREACH{/b}{/size}\n{size=32}The final chapter{/size}" at truecenter
-    with dissolve
-    pause
-    hide text
-    if config.developer and getattr(store, "_c7_bot", False):
-        return
-    jump chapter8_start
+    call show_credits
+    return
 
 
 ## ---------------------------------------------------------------- explore

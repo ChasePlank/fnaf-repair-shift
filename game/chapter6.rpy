@@ -439,7 +439,7 @@ label c6_night_play:
         jump ch6_death
     scene black
     with dissolve
-    play sound "audio/chime.wav"
+    play sound "audio/6am.mp3"
     show text "{size=110}{b}6:00 AM{/b}{/size}" at truecenter
     with dissolve
     pause 2.4

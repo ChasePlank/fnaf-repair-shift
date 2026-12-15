@@ -8,3 +8,6 @@ label splashscreen:
     $ renpy.pause()
     hide disclaimer_text with dissolve
     return
+
+# solid white for the chapter 7 flash (Ren'Py only has built-in black)
+image white = "#ffffff"
